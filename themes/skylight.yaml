@@ -66,10 +66,13 @@ Skylight:
   
   #### Custom family member default colors
   #### default calendar colors - format: [family-member.name]-default-primary-color: "[color value/name]"
-  calendar1-default-primary-color: "#fb8072"
-  calendar2-default-primary-color: "#fdbf6f"
-  calendar3-default-primary-color: "#a6cee3"
-  calendar4-default-primary-color: "#cab2d6"
+  mom-default-primary-color: "#fb8072"
+  dad-default-primary-color: "#80b1d3"
+  henry-default-primary-color: "#fdbf6f"
+  liesel-default-primary-color: "#cab2d6"
+  alvin-default-primary-color: "#8dd3c7"
+  laurel-default-primary-color: "#fccde5"
+  peter-default-primary-color: "#e5c94b"
   family-default-primary-color: "#4A90E2"
   birthdays-default-primary-color: "#33a02c"
   holidays-default-primary-color: "#ff7f00"

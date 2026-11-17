@@ -85,64 +85,115 @@ views:
             grid_options:
               columns: 120
               rows: auto
-          - type: horizontal-stack
+          - type: grid
+            columns: 5
+            square: false
             cards:
               # --- BUTTONS (Update entities below) ---
               - type: custom:bubble-card
                 card_type: button
-                button_type: state
-                entity: person.calendar1  # <--- UPDATE THIS ENTITY
+                button_type: name
+                name: Mom
+                icon: mdi:account
                 show_icon: true
                 show_name: true
                 tap_action:
                   action: perform-action
-                  perform_action: script.calendar1_calendar_visible_filter
+                  perform_action: script.mom_calendar_visible_filter
                 styles: |
                   .bubble-button-background {
                     opacity: 1 !important;
-                    background-color: ${hass.states['input_text.calendar1_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--calendar1-default-primary-color)'} !important;
+                    background-color: ${hass.states['input_text.mom_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--mom-default-primary-color)'} !important;
                   }
               - type: custom:bubble-card
                 card_type: button
-                button_type: state
-                entity: person.calendar2    # <--- UPDATE THIS ENTITY
+                button_type: name
+                name: Dad
+                icon: mdi:account
                 show_icon: true
                 show_name: true
                 tap_action:
                   action: perform-action
-                  perform_action: script.calendar2_calendar_visible_filter
+                  perform_action: script.dad_calendar_visible_filter
                 styles: |
                   .bubble-button-background {
                     opacity: 1 !important;
-                    background-color: ${hass.states['input_text.calendar2_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--calendar2-default-primary-color)'} !important;
+                    background-color: ${hass.states['input_text.dad_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--dad-default-primary-color)'} !important;
                   }
               - type: custom:bubble-card
                 card_type: button
-                button_type: state
-                entity: person.calendar3  # <--- UPDATE THIS ENTITY
+                button_type: name
+                name: Henry
+                icon: mdi:account
                 show_icon: true
                 show_name: true
                 tap_action:
                   action: perform-action
-                  perform_action: script.calendar3_calendar_visible_filter
+                  perform_action: script.henry_calendar_visible_filter
                 styles: |
                   .bubble-button-background {
                     opacity: 1 !important;
-                    background-color: ${hass.states['input_text.calendar3_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--calendar3-default-primary-color)'} !important;
+                    background-color: ${hass.states['input_text.henry_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--henry-default-primary-color)'} !important;
                   }
               - type: custom:bubble-card
                 card_type: button
-                button_type: state
-                entity: person.calendar4    # <--- UPDATE THIS ENTITY
+                button_type: name
+                name: Liesel
+                icon: mdi:account
                 show_icon: true
                 show_name: true
                 tap_action:
                   action: perform-action
-                  perform_action: script.calendar4_calendar_visible_filter
+                  perform_action: script.liesel_calendar_visible_filter
                 styles: |
                   .bubble-button-background {
                     opacity: 1 !important;
-                    background-color: ${hass.states['input_text.calendar4_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--calendar4-default-primary-color)'} !important;
+                    background-color: ${hass.states['input_text.liesel_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--liesel-default-primary-color)'} !important;
+                  }
+              - type: custom:bubble-card
+                card_type: button
+                button_type: name
+                name: Alvin
+                icon: mdi:account
+                show_icon: true
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.alvin_calendar_visible_filter
+                styles: |
+                  .bubble-button-background {
+                    opacity: 1 !important;
+                    background-color: ${hass.states['input_text.alvin_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--alvin-default-primary-color)'} !important;
+                  }
+              - type: custom:bubble-card
+                card_type: button
+                button_type: name
+                name: Laurel
+                icon: mdi:account
+                show_icon: true
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.laurel_calendar_visible_filter
+                styles: |
+                  .bubble-button-background {
+                    opacity: 1 !important;
+                    background-color: ${hass.states['input_text.laurel_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--laurel-default-primary-color)'} !important;
+                  }
+              - type: custom:bubble-card
+                card_type: button
+                button_type: name
+                name: Peter
+                icon: mdi:account
+                show_icon: true
+                show_name: true
+                tap_action:
+                  action: perform-action
+                  perform_action: script.peter_calendar_visible_filter
+                styles: |
+                  .bubble-button-background {
+                    opacity: 1 !important;
+                    background-color: ${hass.states['input_text.peter_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--peter-default-primary-color)'} !important;
                   }
               - type: custom:bubble-card
                 card_type: button
@@ -231,19 +282,25 @@ views:
         cards:
           - type: custom:config-template-card
             entities:
-              - input_text.calendar1_calendar_filter
-              - input_text.calendar2_calendar_filter
-              - input_text.calendar3_calendar_filter
-              - input_text.calendar4_calendar_filter
+              - input_text.mom_calendar_filter
+              - input_text.dad_calendar_filter
+              - input_text.henry_calendar_filter
+              - input_text.liesel_calendar_filter
+              - input_text.alvin_calendar_filter
+              - input_text.laurel_calendar_filter
+              - input_text.peter_calendar_filter
               - input_text.family_calendar_filter
               - input_text.holidays_calendar_filter
               - input_text.birthdays_calendar_filter
               - input_select.calendar_view
             variables:
-              CAL1CAL: states['input_text.calendar1_calendar_filter']?.state
-              CAL2CAL: states['input_text.calendar2_calendar_filter']?.state
-              CAL3CAL: states['input_text.calendar3_calendar_filter']?.state
-              CAL4CAL: states['input_text.calendar4_calendar_filter']?.state
+              MOMCAL: states['input_text.mom_calendar_filter']?.state
+              DADCAL: states['input_text.dad_calendar_filter']?.state
+              HENRYCAL: states['input_text.henry_calendar_filter']?.state
+              LIESELCAL: states['input_text.liesel_calendar_filter']?.state
+              ALVINCAL: states['input_text.alvin_calendar_filter']?.state
+              LAURELCAL: states['input_text.laurel_calendar_filter']?.state
+              PETERCAL: states['input_text.peter_calendar_filter']?.state
               FAMCAL: states['input_text.family_calendar_filter']?.state
               HOLCAL: states['input_text.holidays_calendar_filter']?.state
               BIRCAL: states['input_text.birthdays_calendar_filter']?.state
@@ -254,7 +311,7 @@ views:
                   if (calendarView === 'Today') return 'today';
                   if (calendarView === 'Tomorrow') return 'tomorrow';
                   // Fallback
-                  return 'monday'; # <--- UPDATE THIS IF NEEDED, valid values are: monday, tuesday, wednesday, thursday, friday, saturday, sunday
+                  return 'monday'; // valid values: monday ... sunday
                 })()
               DAYS: |
                 (() => {
@@ -270,22 +327,34 @@ views:
               type: custom:week-planner-card
               calendars:
                 # --- MAP CALENDARS HERE ---
-                - entity: calendar.calendar1 # <--- UPDATE THIS ENTITY
-                  name: calendar1
-                  color: "var(--calendar1-default-primary-color)"
-                  filter: ${ CAL1CAL }
-                - entity: calendar.calendar2 # <--- UPDATE THIS ENTITY
-                  name: calendar2
-                  color: "var(--calendar2-default-primary-color)"
-                  filter: ${ CAL2CAL }
-                - entity: calendar.calendar3 # <--- UPDATE THIS ENTITY
-                  name: calendar3
-                  color: "var(--calendar3-default-primary-color)"
-                  filter: ${ CAL3CAL }
-                - entity: calendar.calendar4 # <--- UPDATE THIS ENTITY
-                  name: calendar4
-                  color: "var(--calendar4-default-primary-color)"
-                  filter: ${ CAL4CAL }
+                - entity: calendar.mom # <--- UPDATE THIS ENTITY
+                  name: Mom
+                  color: "var(--mom-default-primary-color)"
+                  filter: ${ MOMCAL }
+                - entity: calendar.dad # <--- UPDATE THIS ENTITY
+                  name: Dad
+                  color: "var(--dad-default-primary-color)"
+                  filter: ${ DADCAL }
+                - entity: calendar.henry # <--- UPDATE THIS ENTITY
+                  name: Henry
+                  color: "var(--henry-default-primary-color)"
+                  filter: ${ HENRYCAL }
+                - entity: calendar.liesel # <--- UPDATE THIS ENTITY
+                  name: Liesel
+                  color: "var(--liesel-default-primary-color)"
+                  filter: ${ LIESELCAL }
+                - entity: calendar.alvin # <--- UPDATE THIS ENTITY
+                  name: Alvin
+                  color: "var(--alvin-default-primary-color)"
+                  filter: ${ ALVINCAL }
+                - entity: calendar.laurel # <--- UPDATE THIS ENTITY
+                  name: Laurel
+                  color: "var(--laurel-default-primary-color)"
+                  filter: ${ LAURELCAL }
+                - entity: calendar.peter # <--- UPDATE THIS ENTITY
+                  name: Peter
+                  color: "var(--peter-default-primary-color)"
+                  filter: ${ PETERCAL }
                 - entity: calendar.family # <--- UPDATE THIS ENTITY
                   name: Family
                   color: "var(--family-default-primary-color)"
@@ -561,10 +630,13 @@ views:
                 styles: |
                   .bubble-button-card-container {
                     background: 
-                    ${hass.states['input_select.calendar_select'].state == 'calendar1' ? 'var(--calendar1-default-primary-color)' 
-                    : hass.states['input_select.calendar_select'].state == 'calendar2' ? 'var(--calendar2-default-primary-color)' 
-                    : hass.states['input_select.calendar_select'].state == 'calendar3' ? 'var(--calendar3-default-primary-color)' 
-                    : hass.states['input_select.calendar_select'].state == 'calendar4' ? 'var(--calendar4-default-primary-color)' 
+                    ${hass.states['input_select.calendar_select'].state == 'Mom' ? 'var(--mom-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Dad' ? 'var(--dad-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Henry' ? 'var(--henry-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Liesel' ? 'var(--liesel-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Alvin' ? 'var(--alvin-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Laurel' ? 'var(--laurel-default-primary-color)' 
+                    : hass.states['input_select.calendar_select'].state == 'Peter' ? 'var(--peter-default-primary-color)' 
                     : hass.states['input_select.calendar_select'].state == 'Family' ? 'var(--family-default-primary-color)' 
                     : 'gray'} !important;
                   }
@@ -612,10 +684,13 @@ views:
                       card:
                         - background-color: |
                             [[[
-                              if (states['input_select.calendar_select'].state == 'calendar1') return "var(--calendar1-default-primary-color)";
-                              if (states['input_select.calendar_select'].state == 'calendar2') return "var(--calendar2-default-primary-color)";
-                              if (states['input_select.calendar_select'].state == 'calendar3') return "var(--calendar3-default-primary-color)";
-                              if (states['input_select.calendar_select'].state == 'calendar4') return "var(--calendar4-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Mom') return "var(--mom-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Dad') return "var(--dad-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Henry') return "var(--henry-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Liesel') return "var(--liesel-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Alvin') return "var(--alvin-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Laurel') return "var(--laurel-default-primary-color)";
+                              if (states['input_select.calendar_select'].state == 'Peter') return "var(--peter-default-primary-color)";
                               if (states['input_select.calendar_select'].state == 'Family') return "var(--family-default-primary-color)";
                               return "gray";
                             ]]]                
