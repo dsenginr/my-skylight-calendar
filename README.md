@@ -178,7 +178,7 @@ NOTE: The theme is not comprehensive, so keep that in mind
 
 The `week-planner-card` does not natively support hiding specific calendars on the fly. To solve this, I used **Input Texts** acting as Regex filters.
 
-* When you click a person's button, it toggles their filter between `.*` (Show everything) and `^$` (Show nothing).
+* When you click a person's button, it toggles their filter between `^$` (show their events) and `.*` (hide their events). `week-planner-card` hides any event whose title matches the filter, so `.*` hides everything and `^$` hides nothing.
 * `config-template-card` injects these variables into the calendar card dynamically.
 
 ### Event Creation Script

@@ -11,37 +11,39 @@
 
 # 1. HELPERS (The Variables)
 input_text:
-  # Filter Toggles (RegEx: .* = Show, ^$ = Hide)
+  # Filter Toggles. week-planner-card HIDES events whose title matches the regex:
+  #   ^$ = Show (matches only empty titles), .* = Hide (matches everything)
+  # Starting at ^$ means every calendar is visible after a Home Assistant restart.
   mom_calendar_filter:
     name: Mom Filter
-    initial: ".*"
+    initial: "^$"
   dad_calendar_filter:
     name: Dad Filter
-    initial: ".*"
+    initial: "^$"
   henry_calendar_filter:
     name: Henry Filter
-    initial: ".*"
+    initial: "^$"
   liesel_calendar_filter:
     name: Liesel Filter
-    initial: ".*"
+    initial: "^$"
   alvin_calendar_filter:
     name: Alvin Filter
-    initial: ".*"
+    initial: "^$"
   laurel_calendar_filter:
     name: Laurel Filter
-    initial: ".*"
+    initial: "^$"
   peter_calendar_filter:
     name: Peter Filter
-    initial: ".*"
+    initial: "^$"
   family_calendar_filter:
     name: Family Filter
-    initial: ".*"
+    initial: "^$"
   birthdays_calendar_filter:
     name: Birthdays Filter
-    initial: ".*"
+    initial: "^$"
   holidays_calendar_filter:
     name: Holidays Filter
-    initial: ".*"
+    initial: "^$"
 
   # Event Form Data
   calendar_event_title:
