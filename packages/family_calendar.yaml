@@ -101,6 +101,10 @@ input_boolean:
     icon: mdi:calendar-clock
   family_calendar_show:
     name: Show Family Calendar
+  # Portrait dashboard: off = to-do page 1 (Mom, Dad, Henry, Liesel), on = page 2 (Alvin, Laurel, Peter)
+  todo_page_2:
+    name: To-Do Page 2
+    icon: mdi:format-list-checks
 
 # 2. SCRIPTS (The Logic)
 script:

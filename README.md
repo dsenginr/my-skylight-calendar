@@ -71,7 +71,8 @@ The hardware I originally used I chose based on what I mentioned above plus with
 * **Two-way Sync:** Edit events on the screen or on our phones (Google Calendar).
 * **"Add Event" Popup:** A custom UI to add events to specific calendars directly from the screen.
 * **Weather & Date:** Beautiful, glanceable header.
-* **Responsive:** Automatically adjusts day-count based on screen width (Mobile vs Desktop).
+* **Responsive:** Font sizes and spacing adapt to narrower screens (tablet and phone). The number of days shown follows the view selector (Today, Tomorrow, Week, Biweek, Month).
+* **Portrait Layout with To-Do Lists:** A separate dashboard for a screen mounted in portrait, with per-person checklists. See [Portrait Layout](#-portrait-layout-optional).
 
 ---
 
@@ -169,6 +170,37 @@ To get the specific font look (Ovo):
 5. Restart Home Assistant.
 6. Go to your Profile (User Icon bottom left) and change **Theme** to `Skylight`.
 NOTE: The theme is not comprehensive, so keep that in mind
+
+---
+
+## 📱 Portrait Layout (Optional)
+
+[dashboard_portrait.yaml](dashboard_portrait.yaml) is a separate dashboard for a 1080x1920 touchscreen mounted in portrait (for example a 21" monitor turned on its side). It does not replace `dashboard.yaml`; use whichever fits your screen, or both.
+
+From top to bottom it shows:
+
+1. **Header:** clock, date, current weather and forecast.
+2. **Controls:** the 7 people's filter buttons on one row; Family, Birthdays, Holidays, the view selector and Add Event on the next.
+3. **Calendar:** fills all the remaining height. Week is one tall row of 7 days, Biweek two rows, Month five or six. Today and Tomorrow use full-width columns.
+4. **To-Do:** one checklist per person. Tap a checkbox to tick an item off. Mom, Dad, Henry and Liesel are on page 1 and Alvin, Laurel and Peter on page 2; the arrow button on the right switches page.
+
+### Setup
+
+1. Install everything from the main Installation Guide first. The portrait dashboard uses the same package, theme and HACS cards.
+   * It needs **Bubble Card v3.2.0 or higher** (it uses the standalone pop-up format).
+   * If you installed the package before this layout was added, download [packages/family_calendar.yaml](packages/family_calendar.yaml) again and restart. It adds the helper `input_boolean.todo_page_2`.
+2. Create the to-do lists: **Settings > Devices & Services > Add Integration > Local To-do**, once per person, named Mom, Dad, Henry, Liesel, Alvin, Laurel and Peter (giving `todo.mom` ... `todo.peter`). Any other to-do integration (Google Tasks, Todoist, ...) works too.
+3. Add a new dashboard as in step 4 of the Installation Guide and paste the code from [dashboard_portrait.yaml](dashboard_portrait.yaml).
+4. Search for `# <--- UPDATE THIS ENTITY` and update the calendar, weather and to-do entities if yours have different IDs. Search for `# <--- UPDATE THIS NAME` to change the name shown on each list.
+5. Each list's header uses that person's calendar color from [themes/skylight.yaml](themes/skylight.yaml) (e.g. `henry-default-primary-color`).
+
+### Notes
+
+* **Sizing:** the band heights are set near the top of the file (`grid-template-rows`). If you change them, or hide the Home Assistant top bar with a kiosk mode, also update the line marked `CALENDAR HEIGHT`. The comments there explain the numbers.
+* **Fewer or more people:** remove or add `todo-list` cards in the two pages of the To-Do section.
+* **Kiosk:** to show this layout with the Windows kiosk scripts, pass the portrait dashboard's URL (ending in `/family-calendar-portrait`) to `windows-kiosk/3-install-kiosk.ps1 -Url ...`.
+* **Adding items:** the lists are check-off only on this screen. Add items from the Home Assistant app or the To-do lists panel. To clear ticked items, use the menu next to "Completed".
+* **Page arrow:** the current page is stored in a helper, so it is shared by every screen showing this dashboard.
 
 ---
 

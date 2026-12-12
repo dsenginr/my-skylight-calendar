@@ -1,0 +1,1269 @@
+# ==============================================================================
+#  FAMILY CALENDAR - PORTRAIT DASHBOARD (1080 x 1920 touchscreen)
+# ==============================================================================
+#  A separate dashboard for a screen mounted in portrait. From top to bottom:
+#    1. Header    - clock, date, current weather and forecast
+#    2. Controls  - calendar filter buttons, view selector, Add Event
+#    3. Calendar  - fills all the remaining height
+#    4. To-Do     - one checklist per person, 4 on page 1 and 3 on page 2
+#
+#  Needs the same HACS cards and package as dashboard.yaml, plus:
+#    * input_boolean.todo_page_2 (included in packages/family_calendar.yaml)
+#    * one to-do list entity per person, e.g. todo.mom (Local To-do works well)
+#
+#  Search for "# <--- UPDATE THIS ENTITY" and adjust to your environment.
+#
+#  SIZING: the four bands are sized in "grid-template-rows" just below
+#  (header, controls, calendar, to-do). The calendar takes whatever is left.
+#  The calendar card cannot read that row height by itself, so its height is
+#  set once more in the calendar section: search for "CALENDAR HEIGHT".
+#  If you resize a band or hide the Home Assistant top bar (kiosk mode),
+#  update that line as well.
+# ==============================================================================
+views:
+  - type: panel
+    title: Family Calendar (Portrait)
+    path: family-calendar-portrait
+    theme: Skylight
+    icon: mdi:calendar-blank-multiple
+    background:
+      opacity: 62
+      alignment: center
+      size: cover
+      repeat: repeat
+      attachment: fixed
+      # Use File Editor and upload calbackgrd.png to /www/ folder, this translates to /local on this dashboard, so leave /local here.
+      image: /local/calbackgrd.png # <--- UPDATE THIS ENTITY
+    cards:
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        layout:
+          height: calc(100dvh - var(--header-height, 56px) - 24px)
+          grid-template-columns: minmax(0, 1fr)
+          grid-template-rows: 200px 124px minmax(0, 1fr) 520px
+          grid-gap: 10px
+          margin: 0
+          padding: 10px 14px 14px 14px
+          card_margin: 0
+        cards:
+          # --- START HEADER BAND (Clock, Date & Weather) ---
+          - type: custom:layout-card
+            layout_type: custom:grid-layout
+            layout:
+              grid-template-columns: minmax(0, 26fr) minmax(0, 34fr) minmax(0, 40fr)
+              grid-template-rows: auto
+              align-items: center
+              grid-gap: 8px
+              margin: 0
+              padding: 0
+              card_margin: 0
+            cards:
+              - type: custom:better-moment-card
+                parentStyle: |
+                  line-height:normal;
+                moment:
+                  - parentStyle: |
+                      font-size:5em; text-align:center; font-weight:400; line-height:1;
+                    templateRaw: |
+                      {{moment format=HH:mm}}
+                  - parentStyle: |
+                      font-size:1.5em; text-align:center; margin-top:10px;
+                    templateRaw: |
+                      {{moment format=cccc}}
+                  - parentStyle: |
+                      font-size:1.5em; text-align:center; margin-top:4px;
+                    templateRaw: |
+                      {{moment format=LLLL dd, yyyy}}
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+              - type: custom:weather-card
+                entity: weather.home   # <--- UPDATE THIS ENTITY
+                current: true
+                details: true
+                forecast: false
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+              - type: weather-forecast
+                show_current: false
+                show_forecast: true
+                entity: weather.home   # <--- UPDATE THIS ENTITY
+                forecast_type: daily
+                name: Weather Forecast
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+          # --- End HEADER BAND ---
+          # --- START CONTROLS BAND (Filter buttons, View, Add Event) ---
+          - type: vertical-stack
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Mom
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.mom_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.mom_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.mom_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--mom-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Dad
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.dad_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.dad_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.dad_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--dad-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Henry
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.henry_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.henry_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.henry_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--henry-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Liesel
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.liesel_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.liesel_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.liesel_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--liesel-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Alvin
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.alvin_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.alvin_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.alvin_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--alvin-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Laurel
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.laurel_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.laurel_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.laurel_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--laurel-default-primary-color)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Peter
+                    icon: mdi:account
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.peter_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.peter_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.peter_calendar_filter'].state === '.*' ? 'light-grey' : 'var(--peter-default-primary-color)'} !important;
+                      }
+              - type: custom:layout-card
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr) 280px
+                  grid-gap: 8px
+                  margin: 0
+                  padding: 0
+                  card_margin: 0
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: switch
+                    name: Family
+                    icon: mdi:human-male-female-child
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.family_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.family_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.family_calendar_filter'].state === '.*' ? 'light-grey' : '#4A90E2'} !important;
+                      }
+                    entity: input_boolean.family_calendar_show
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Birthdays
+                    icon: mdi:cake-variant
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.birthdays_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.birthdays_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.birthdays_calendar_filter'].state === '.*' ? 'light-grey' : '#33a02c'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Holidays
+                    icon: mdi:bag-personal
+                    show_icon: true
+                    show_name: true
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.holidays_calendar_visible_filter
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.holidays_calendar_visible_filter
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_text.holidays_calendar_filter'].state === '.*' ? 'light-grey' : '#ff7f00'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: select
+                    entity: input_select.calendar_view
+                    show_name: true
+                    show_state: true
+                    name: Select View
+                    show_last_changed: false
+                    show_attribute: false
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    card_layout: large
+                    name: Add Event
+                    icon: mdi:calendar-plus
+                    tap_action:
+                      action: navigate
+                      navigation_path: "#addcalendarevent"
+                    # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                    button_action:
+                      tap_action:
+                        action: navigate
+                        navigation_path: "#addcalendarevent"
+                    styles: |
+                      * { font-size: 1.05em !important; }
+                      ha-card { --bubble-main-background-color: #393745 !important; }
+                      .bubble-icon { --mdc-icon-size: 30px !important; color: snow !important; opacity: 1; }
+                      .bubble-icon-container { background: #393745 !important; display: flex; }
+                      .bubble-name { color: snow !important; opacity: 1; display: flex; line-height: 18px; flex-direction: row; justify-content: center; flex-grow: 1; margin: 0 40px 0 0; pointer-events: none; position: relative; overflow: hidden; }
+          # --- End CONTROLS BAND ---
+          # --- START CALENDAR BAND (Week Planner Card) ---
+          - type: custom:config-template-card
+            entities:
+              - input_text.mom_calendar_filter
+              - input_text.dad_calendar_filter
+              - input_text.henry_calendar_filter
+              - input_text.liesel_calendar_filter
+              - input_text.alvin_calendar_filter
+              - input_text.laurel_calendar_filter
+              - input_text.peter_calendar_filter
+              - input_text.family_calendar_filter
+              - input_text.holidays_calendar_filter
+              - input_text.birthdays_calendar_filter
+              - input_select.calendar_view
+            variables:
+              MOMCAL: states['input_text.mom_calendar_filter']?.state
+              DADCAL: states['input_text.dad_calendar_filter']?.state
+              HENRYCAL: states['input_text.henry_calendar_filter']?.state
+              LIESELCAL: states['input_text.liesel_calendar_filter']?.state
+              ALVINCAL: states['input_text.alvin_calendar_filter']?.state
+              LAURELCAL: states['input_text.laurel_calendar_filter']?.state
+              PETERCAL: states['input_text.peter_calendar_filter']?.state
+              FAMCAL: states['input_text.family_calendar_filter']?.state
+              HOLCAL: states['input_text.holidays_calendar_filter']?.state
+              BIRCAL: states['input_text.birthdays_calendar_filter']?.state
+              VIEW: states['input_select.calendar_view']?.state
+              STARTDAY: |
+                (() => {
+                  const calendarView = states['input_select.calendar_view']?.state;
+                  if (calendarView === 'Today') return 'today';
+                  if (calendarView === 'Tomorrow') return 'tomorrow';
+                  // Fallback
+                  return 'monday'; // valid values: monday ... sunday
+                })()
+              DAYS: |
+                (() => {
+                  const calendarView = states['input_select.calendar_view']?.state;
+                  if (calendarView === 'Today') return 1;
+                  if (calendarView === 'Tomorrow') return 2;
+                  if (calendarView === 'Week') return 7;
+                  if (calendarView === 'Biweek') return 14;
+                  // else return "month"
+                  return "month";
+                })()
+            card:
+              type: custom:week-planner-card
+              calendars:
+                # --- MAP CALENDARS HERE ---
+                - entity: calendar.mom # <--- UPDATE THIS ENTITY
+                  name: Mom
+                  color: "var(--mom-default-primary-color)"
+                  filter: ${ MOMCAL }
+                - entity: calendar.dad # <--- UPDATE THIS ENTITY
+                  name: Dad
+                  color: "var(--dad-default-primary-color)"
+                  filter: ${ DADCAL }
+                - entity: calendar.henry # <--- UPDATE THIS ENTITY
+                  name: Henry
+                  color: "var(--henry-default-primary-color)"
+                  filter: ${ HENRYCAL }
+                - entity: calendar.liesel # <--- UPDATE THIS ENTITY
+                  name: Liesel
+                  color: "var(--liesel-default-primary-color)"
+                  filter: ${ LIESELCAL }
+                - entity: calendar.alvin # <--- UPDATE THIS ENTITY
+                  name: Alvin
+                  color: "var(--alvin-default-primary-color)"
+                  filter: ${ ALVINCAL }
+                - entity: calendar.laurel # <--- UPDATE THIS ENTITY
+                  name: Laurel
+                  color: "var(--laurel-default-primary-color)"
+                  filter: ${ LAURELCAL }
+                - entity: calendar.peter # <--- UPDATE THIS ENTITY
+                  name: Peter
+                  color: "var(--peter-default-primary-color)"
+                  filter: ${ PETERCAL }
+                - entity: calendar.family # <--- UPDATE THIS ENTITY
+                  name: Family
+                  color: "var(--family-default-primary-color)"
+                  filter: ${ FAMCAL }
+                - entity: calendar.birthdays # <--- UPDATE THIS ENTITY
+                  name: Birthdays
+                  color: "var(--birthdays-default-primary-color)"
+                  filter: ${ BIRCAL }
+                - entity: calendar.holidays # <--- UPDATE THIS ENTITY , Check this entity ID after adding integration
+                  name: Holidays
+                  color: "var(--holidays-default-primary-color)"
+                  filter: ${ HOLCAL }
+              days: ${ DAYS }
+              startingDay: ${ STARTDAY }
+              showNavigation: true
+              showWeekDayText: false # <--- Requires week-planner-card v1.13.0 or higher
+              startingDayOffset: 0
+              hideWeekend: false
+              noCardBackground: false
+              compact: false
+              weather:
+                showCondition: true
+                showTemperature: true
+                showLowTemperature: true
+                useTwiceDaily: false
+                entity: weather.home # <--- UPDATE THIS ENTITY
+              locale: en
+              showLocation: true
+              hidePastEvents: false
+              hideDaysWithoutEvents: false
+              hideTodayWithoutEvents: false
+              combineSimilarEvents: true
+              showLegend: false
+              legendToggle: false
+              card_mod:
+                style: |
+                    /* === BASE SAFETY === */
+                    :host {
+                      overflow: hidden;
+                    }
+
+                    /* === CARD BASE === */
+                    /* CALENDAR HEIGHT = screen height - Home Assistant top bar - 910px, where  */
+                    /* 910px = header band 200 + controls band 124 + to-do band 520             */
+                    /*         + 66 of gaps and page padding.                                   */
+                    /* Kiosk mode (no top bar): use  calc(100dvh - 910px)                       */
+                    ha-card {
+                      background: rgba(255, 255, 255, 0.6) !important;
+                      border-radius: 24px !important;
+                      box-shadow: none !important;
+                      height: calc(100dvh - var(--header-height, 56px) - 910px) !important;
+                      box-sizing: border-box !important;
+                      overflow: hidden !important;
+                    }
+
+                    .card-content {
+                      height: 100% !important;
+                      box-sizing: border-box !important;
+                      padding: 10px 12px 12px 12px !important;
+                    }
+
+                    /* === GRID LAYOUT === */
+                    /* Row 1 = navigation. Every row after it shares the remaining height, */
+                    /* so Week = 1 tall row, Biweek = 2 rows, Month = 5 or 6 rows.         */
+                    .container {
+                      display: grid !important;
+                      height: 100% !important;
+                      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+                      grid-template-rows: auto !important;
+                      grid-auto-rows: minmax(0, 1fr) !important;
+                      grid-auto-flow: row dense !important;
+                      gap: 0 !important;
+                    }
+
+                    /* Week / Biweek / Month also have a row of weekday labels (row 2) */
+                    .container:has(> .day.header) {
+                      grid-template-rows: auto auto !important;
+                    }
+
+                    /* Tomorrow view (2 days): two wide columns */
+                    .container:not(:has(> .day.header)) {
+                      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                    }
+
+                    /* Today view (1 day): a single full-width agenda */
+                    .container:not(:has(> .day ~ .day)) {
+                      grid-template-columns: minmax(0, 1fr) !important;
+                    }
+
+                    .container > .header {
+                      grid-column: 1 / -1 !important;
+                    }
+
+                    .container .navigation .month {
+                      font-size: 1.8em !important;
+                    }
+
+                    /* WEEKDAY LABEL CELLS */
+                    .day.header {
+                      display: block !important;
+                      grid-column: auto !important;
+                      margin: 0 !important;
+                      padding: 0.3em 0.2em !important;
+                      text-align: center !important;
+                      box-sizing: border-box !important;
+                      overflow: visible !important;
+                    }
+
+                    .day.header .date .text {
+                      font-weight: 600 !important;
+                    }
+
+                    /* === DAY TILES === */
+                    /* A day with more events than fit scrolls on its own (swipe up/down). */
+                    .day {
+                      border: solid 1px whitesmoke !important;
+                      padding: 4px !important;
+                      width: auto !important;
+                      min-width: 0 !important;
+                      min-height: 0 !important;
+                      margin: 0 !important;
+                      box-sizing: border-box !important;
+                      align-self: stretch !important;
+                      justify-self: stretch !important;
+                      overflow-x: hidden !important;
+                      overflow-y: auto !important;
+                      scrollbar-width: none;
+                    }
+
+                    .day .events {
+                      margin-top: 6px !important;
+                    }
+
+                    /* === EVENTS === */
+                    .event.past {
+                      opacity: .2 !important;
+                      background-color: gray !important;
+                    }
+
+                    .time {
+                      color: #333333 !important;
+                      font-size: 0.8em !important;
+                    }
+
+                    .event {
+                      color: #333333 !important;
+                      line-height: 1.2em !important;
+                      background-color: var(--border-color) !important;
+                      border-radius: 10px !important;
+                      overflow: hidden !important;
+                      font-size: 1.05em !important;
+                    }
+
+                    .event .inner {
+                      padding: 6px 6px !important;
+                      min-width: 0 !important;
+                    }
+
+                    /* Columns are narrow but tall: let titles wrap onto 3 lines */
+                    .event .title {
+                      display: -webkit-box !important;
+                      -webkit-box-orient: vertical !important;
+                      -webkit-line-clamp: 3 !important;
+                      overflow: hidden !important;
+                      white-space: normal !important;
+                      overflow-wrap: anywhere !important;
+                    }
+
+                    .event .location,
+                    .event .description {
+                      display: -webkit-box !important;
+                      -webkit-box-orient: vertical !important;
+                      -webkit-line-clamp: 2 !important;
+                      overflow: hidden !important;
+                      font-size: 0.85em !important;
+                    }
+
+                    .none {
+                      background-color: transparent !important;
+                    }
+
+                    /* === DATES === */
+                    .today .number {
+                      border-radius: 5px !important;
+                      background-color: orange !important;
+                      padding-left: 4px !important;
+                      padding-right: 4px !important;
+                    }
+
+                    .day .date .text {
+                      font-size: 1em !important;
+                      font-weight: bold !important;
+                    }
+
+                    .day .date .number {
+                      font-weight: bold !important;
+                      font-size: 2.2em !important;
+                    }
+
+                    /* Daily weather sits under the date so it does not cover it */
+                    .day .weather {
+                      position: static !important;
+                      font-size: 0.85em !important;
+                    }
+
+                    /* Weekday colors */
+
+                    /* When showWeekDayText is true */
+                    .day[data-weekday="1"] .date .text,
+                    .day[data-weekday="2"] .date .text,
+                    .day[data-weekday="3"] .date .text,
+                    .day[data-weekday="4"] .date .text,
+                    .day[data-weekday="5"] .date .text {
+                      color: #2e7d32 !important;
+                    }
+
+                    .day[data-weekday="6"] .date .text,
+                    .day[data-weekday="7"] .date .text {
+                      color: #d32f2f !important;
+                    }
+                    /* When showWeekDayText is false */
+                    .container > .day.header .text {
+                      color: #2e7d32 !important;
+                    }
+                    /* Saturday = column 7 */
+                    .container > .day.header:nth-of-type(7) .text {
+                      color: #d32f2f !important;
+                    }
+                    /* Sunday = column 8 */
+                    .container > .day.header:nth-of-type(8) .text {
+                      color: #d32f2f !important;
+                    }
+          # --- End CALENDAR BAND ---
+          # --- START TO-DO BAND (one checklist per person, two pages) ---
+          - type: vertical-stack
+            cards:
+              # Page 1: people 1-4
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_boolean.todo_page_2
+                    state: "off"
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:layout-card
+                      layout_type: custom:grid-layout
+                      layout:
+                        grid-template-columns: minmax(0, 1fr) 150px
+                        align-items: center
+                        margin: 0
+                        padding: 0
+                        card_margin: 0
+                      cards:
+                        - type: markdown
+                          content: <font color="Black" size="6">To-Do</font>
+                          card_mod:
+                            style: |
+                              ha-card { background: none !important; box-shadow: none !important; border: none !important; }
+                              ha-markdown { padding: 0 8px !important; }
+                        - type: custom:bubble-card
+                          card_type: button
+                          button_type: name
+                          name: 1 / 2
+                          icon: mdi:chevron-right
+                          tap_action:
+                            action: perform-action
+                            perform_action: input_boolean.turn_on
+                            target:
+                              entity_id: input_boolean.todo_page_2
+                          # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                          button_action:
+                            tap_action:
+                              action: perform-action
+                              perform_action: input_boolean.turn_on
+                              target:
+                                entity_id: input_boolean.todo_page_2
+                    - type: horizontal-stack
+                      cards:
+                        - type: todo-list
+                          entity: todo.mom   # <--- UPDATE THIS ENTITY
+                          title: Mom             # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the mom color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--mom-default-primary-color, #fb8072) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+                        - type: todo-list
+                          entity: todo.dad   # <--- UPDATE THIS ENTITY
+                          title: Dad             # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the dad color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--dad-default-primary-color, #80b1d3) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+                        - type: todo-list
+                          entity: todo.henry   # <--- UPDATE THIS ENTITY
+                          title: Henry           # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the henry color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--henry-default-primary-color, #fdbf6f) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+                        - type: todo-list
+                          entity: todo.liesel   # <--- UPDATE THIS ENTITY
+                          title: Liesel          # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the liesel color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--liesel-default-primary-color, #cab2d6) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+              # Page 2: people 5-7
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_boolean.todo_page_2
+                    state: "on"
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:layout-card
+                      layout_type: custom:grid-layout
+                      layout:
+                        grid-template-columns: minmax(0, 1fr) 150px
+                        align-items: center
+                        margin: 0
+                        padding: 0
+                        card_margin: 0
+                      cards:
+                        - type: markdown
+                          content: <font color="Black" size="6">To-Do</font>
+                          card_mod:
+                            style: |
+                              ha-card { background: none !important; box-shadow: none !important; border: none !important; }
+                              ha-markdown { padding: 0 8px !important; }
+                        - type: custom:bubble-card
+                          card_type: button
+                          button_type: name
+                          name: 2 / 2
+                          icon: mdi:chevron-left
+                          tap_action:
+                            action: perform-action
+                            perform_action: input_boolean.turn_off
+                            target:
+                              entity_id: input_boolean.todo_page_2
+                          # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
+                          button_action:
+                            tap_action:
+                              action: perform-action
+                              perform_action: input_boolean.turn_off
+                              target:
+                                entity_id: input_boolean.todo_page_2
+                    - type: horizontal-stack
+                      cards:
+                        - type: todo-list
+                          entity: todo.alvin   # <--- UPDATE THIS ENTITY
+                          title: Alvin           # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the alvin color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--alvin-default-primary-color, #8dd3c7) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+                        - type: todo-list
+                          entity: todo.laurel   # <--- UPDATE THIS ENTITY
+                          title: Laurel          # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the laurel color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--laurel-default-primary-color, #fccde5) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+                        - type: todo-list
+                          entity: todo.peter   # <--- UPDATE THIS ENTITY
+                          title: Peter           # <--- UPDATE THIS NAME
+                          hide_create: true
+                          card_mod:
+                            style:
+                              # Colored name strip (uses the peter color from themes/skylight.yaml)
+                              ha-card $: |
+                                .card-header {
+                                  background: var(--peter-default-primary-color, #e5c94b) !important;
+                                  color: #333333 !important;
+                                  padding: 10px 16px !important;
+                                  font-size: 1.35em !important;
+                                  line-height: 1.3 !important;
+                                  font-weight: 600 !important;
+                                }
+                              .: |
+                                ha-card {
+                                  height: 430px !important;
+                                  display: flex !important;
+                                  flex-direction: column !important;
+                                  overflow: hidden !important;
+                                  background: rgba(255, 255, 255, 0.6) !important;
+                                  border-radius: 18px !important;
+                                  box-shadow: none !important;
+                                }
+                                /* The list scrolls inside the card; the name strip stays put */
+                                ha-sortable {
+                                  flex: 1 1 auto !important;
+                                  min-height: 0 !important;
+                                  overflow-y: auto !important;
+                                  scrollbar-width: none;
+                                }
+                                /* Hide the "Active" heading and its reorder menu */
+                                ha-list > .header {
+                                  display: none !important;
+                                }
+                                /* Compact "Completed" heading */
+                                .header {
+                                  margin-top: 0 !important;
+                                  padding-inline: 16px 4px !important;
+                                }
+                                .header h2 {
+                                  margin: 0 !important;
+                                  font-size: 0.9em !important;
+                                  color: var(--secondary-text-color) !important;
+                                }
+                                .divider {
+                                  margin: 4px 0 !important;
+                                }
+                                /* Large touch-friendly rows; long items wrap instead of being cut off */
+                                ha-check-list-item {
+                                  min-height: 52px !important;
+                                  font-size: 1.1em !important;
+                                  --mdc-list-side-padding: 8px;
+                                }
+                                .summary {
+                                  white-space: normal !important;
+                                  line-height: 1.2 !important;
+                                }
+                                .completed .summary {
+                                  opacity: 0.5 !important;
+                                }
+          # --- End TO-DO BAND ---
+          # --- START POPUP (Hidden) ---
+          # Standalone pop-up format: requires Bubble Card v3.2.0 or higher
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#addcalendarevent"
+            button_type: name
+            name: Add Calendar Event
+            icon: mdi:calendar-plus
+            show_icon: true
+            show_name: true
+            styles: |
+              .bubble-button-card-container {
+                background:
+                ${hass.states['input_select.calendar_select'].state == 'Mom' ? 'var(--mom-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Dad' ? 'var(--dad-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Henry' ? 'var(--henry-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Liesel' ? 'var(--liesel-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Alvin' ? 'var(--alvin-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Laurel' ? 'var(--laurel-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Peter' ? 'var(--peter-default-primary-color)'
+                : hass.states['input_select.calendar_select'].state == 'Family' ? 'var(--family-default-primary-color)'
+                : 'gray'} !important;
+              }
+            cards:
+              - type: entities
+                entities:
+                  - entity: input_select.calendar_select
+                  - entity: input_text.calendar_event_title
+                    name: Event Title
+                  - entity: input_text.calendar_event_description
+                    name: Event Description
+                  - entity: input_boolean.calendar_all_day_event
+                    name: All Day Event
+                title: Add Calendar Event
+                state_color: false
+              - type: conditional
+                conditions:
+                  - entity: input_boolean.calendar_all_day_event
+                    state: "off"
+                card:
+                  type: entities
+                  entities:
+                    - entity: input_datetime.calendar_event_start
+                      name: Start Time
+                    - entity: input_datetime.calendar_event_end
+                      name: End Time
+              - type: conditional
+                conditions:
+                  - entity: input_boolean.calendar_all_day_event
+                    state: "on"
+                card:
+                  type: entities
+                  entities:
+                    - entity: input_datetime.calendar_day_event_start
+                      name: Event Start Date
+                    - entity: input_datetime.calendar_day_event_end
+                      name: Event End Date
+              - type: custom:button-card
+                name: Add Event to Calendar
+                tap_action:
+                  action: call-service
+                  service: script.add_google_calendar_event
+                styles:
+                  card:
+                    - background-color: |
+                        [[[
+                          if (states['input_select.calendar_select'].state == 'Mom') return "var(--mom-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Dad') return "var(--dad-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Henry') return "var(--henry-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Liesel') return "var(--liesel-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Alvin') return "var(--alvin-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Laurel') return "var(--laurel-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Peter') return "var(--peter-default-primary-color)";
+                          if (states['input_select.calendar_select'].state == 'Family') return "var(--family-default-primary-color)";
+                          return "gray";
+                        ]]]
