@@ -5,7 +5,8 @@
 #    1. Header    - clock, date, current weather and forecast
 #    2. Controls  - calendar filter buttons, view selector, Add Event
 #    3. Calendar  - fills all the remaining height
-#    4. To-Do     - one checklist per person, 4 on page 1 and 3 on page 2
+#    4. Bottom    - 3 tabs (To-Do | Quest | Meals & Shopping) in half-screen band
+#    5. View 2    - Full-screen Family Quest portrait view (family-quest-portrait)
 #
 #  Needs the same HACS cards and package as dashboard.yaml, plus:
 #    * input_boolean.todo_page_2 (included in packages/family_calendar.yaml)
@@ -40,7 +41,7 @@ views:
         layout:
           height: calc(100dvh - var(--header-height, 56px) - 24px)
           grid-template-columns: minmax(0, 1fr)
-          grid-template-rows: 200px 124px minmax(0, 1fr) 520px
+          grid-template-rows: 184px 124px minmax(0, 1fr) 780px
           grid-gap: 10px
           margin: 0
           padding: 10px 14px 14px 14px
@@ -63,7 +64,7 @@ views:
                   line-height:normal;
                 moment:
                   - parentStyle: |
-                      font-size:5em; text-align:center; font-weight:400; line-height:1;
+                      font-size:4.4em; text-align:center; font-weight:400; line-height:1;
                     templateRaw: |
                       {{moment format=HH:mm}}
                   - parentStyle: |
@@ -469,15 +470,15 @@ views:
                     }
 
                     /* === CARD BASE === */
-                    /* CALENDAR HEIGHT = screen height - Home Assistant top bar - 910px, where  */
-                    /* 910px = header band 200 + controls band 124 + to-do band 520             */
-                    /*         + 66 of gaps and page padding.                                   */
-                    /* Kiosk mode (no top bar): use  calc(100dvh - 910px)                       */
+                    /* CALENDAR HEIGHT = screen height - Home Assistant top bar - 1154px, where */
+                    /* 1154px = header band 184 + controls band 124 + bottom band 780           */
+                    /*          + 66 of gaps and page padding.                                  */
+                    /* Kiosk mode (no top bar): use  calc(100dvh - 1154px)                      */
                     ha-card {
                       background: rgba(255, 255, 255, 0.6) !important;
                       border-radius: 24px !important;
                       box-shadow: none !important;
-                      height: calc(100dvh - var(--header-height, 56px) - 910px) !important;
+                      height: calc(100dvh - var(--header-height, 56px) - 1154px) !important;
                       box-sizing: border-box !important;
                       overflow: hidden !important;
                     }
@@ -660,537 +661,516 @@ views:
                       color: #d32f2f !important;
                     }
           # --- End CALENDAR BAND ---
-          # --- START TO-DO BAND (one checklist per person, two pages) ---
-          - type: vertical-stack
+          # --- START BOTTOM PANEL BAND (To-Do | Quest | Meals & Shopping) ---
+          - type: custom:layout-card
+            layout_type: custom:grid-layout
+            layout:
+              grid-template-columns: minmax(0, 1fr)
+              grid-template-rows: 52px minmax(0, 1fr)
+              grid-gap: 8px
+              margin: 0
+              padding: 0
+              card_margin: 0
             cards:
-              # Page 1: people 1-4
+              # Bottom panel tab bar
+              - type: custom:layout-card
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: repeat(3, minmax(0, 1fr))
+                  grid-gap: 8px
+                  margin: 0
+                  padding: 0
+                  card_margin: 0
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: To-Do Lists
+                    icon: mdi:format-list-checks
+                    tap_action:
+                      action: perform-action
+                      perform_action: input_select.select_option
+                      target:
+                        entity_id: input_select.family_panel
+                      data:
+                        option: To-Do
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: input_select.select_option
+                        target:
+                          entity_id: input_select.family_panel
+                        data:
+                          option: To-Do
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_select.family_panel']?.state === 'To-Do' ? 'var(--quest-gold, #f5b700)' : 'rgba(255,255,255,0.75)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Family Quest
+                    icon: mdi:sword-cross
+                    tap_action:
+                      action: perform-action
+                      perform_action: input_select.select_option
+                      target:
+                        entity_id: input_select.family_panel
+                      data:
+                        option: Quest
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: input_select.select_option
+                        target:
+                          entity_id: input_select.family_panel
+                        data:
+                          option: Quest
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_select.family_panel']?.state === 'Quest' ? 'var(--quest-gold, #f5b700)' : 'rgba(255,255,255,0.75)'} !important;
+                      }
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: name
+                    name: Meals & Shopping
+                    icon: mdi:silverware-fork-knife
+                    tap_action:
+                      action: perform-action
+                      perform_action: input_select.select_option
+                      target:
+                        entity_id: input_select.family_panel
+                      data:
+                        option: Meals & Shopping
+                    button_action:
+                      tap_action:
+                        action: perform-action
+                        perform_action: input_select.select_option
+                        target:
+                          entity_id: input_select.family_panel
+                        data:
+                          option: Meals & Shopping
+                    styles: |
+                      .bubble-button-background {
+                        opacity: 1 !important;
+                        background-color: ${hass.states['input_select.family_panel']?.state === 'Meals & Shopping' ? 'var(--quest-gold, #f5b700)' : 'rgba(255,255,255,0.75)'} !important;
+                      }
+
+              # Tab 1: To-Do (4 + 3 paginated with live ★ points)
               - type: conditional
                 conditions:
                   - condition: state
-                    entity: input_boolean.todo_page_2
-                    state: "off"
+                    entity: input_select.family_panel
+                    state: "To-Do"
                 card:
                   type: vertical-stack
                   cards:
-                    - type: custom:layout-card
-                      layout_type: custom:grid-layout
-                      layout:
-                        grid-template-columns: minmax(0, 1fr) 150px
-                        align-items: center
-                        margin: 0
-                        padding: 0
-                        card_margin: 0
-                      cards:
-                        - type: markdown
-                          content: <font color="Black" size="6">To-Do</font>
-                          card_mod:
-                            style: |
-                              ha-card { background: none !important; box-shadow: none !important; border: none !important; }
-                              ha-markdown { padding: 0 8px !important; }
-                        - type: custom:bubble-card
-                          card_type: button
-                          button_type: name
-                          name: 1 / 2
-                          icon: mdi:chevron-right
-                          tap_action:
-                            action: perform-action
-                            perform_action: input_boolean.turn_on
-                            target:
-                              entity_id: input_boolean.todo_page_2
-                          # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
-                          button_action:
-                            tap_action:
-                              action: perform-action
-                              perform_action: input_boolean.turn_on
-                              target:
-                                entity_id: input_boolean.todo_page_2
-                    - type: horizontal-stack
-                      cards:
-                        - type: todo-list
-                          entity: todo.mom   # <--- UPDATE THIS ENTITY
-                          title: Mom             # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the mom color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--mom-default-primary-color, #fb8072) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-                        - type: todo-list
-                          entity: todo.dad   # <--- UPDATE THIS ENTITY
-                          title: Dad             # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the dad color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--dad-default-primary-color, #80b1d3) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-                        - type: todo-list
-                          entity: todo.henry   # <--- UPDATE THIS ENTITY
-                          title: Henry           # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the henry color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--henry-default-primary-color, #fdbf6f) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-                        - type: todo-list
-                          entity: todo.liesel   # <--- UPDATE THIS ENTITY
-                          title: Liesel          # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the liesel color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--liesel-default-primary-color, #cab2d6) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-              # Page 2: people 5-7
+                    # Page 1: people 1-4
+                    - type: conditional
+                      conditions:
+                        - condition: state
+                          entity: input_boolean.todo_page_2
+                          state: "off"
+                      card:
+                        type: vertical-stack
+                        cards:
+                          - type: custom:layout-card
+                            layout_type: custom:grid-layout
+                            layout:
+                              grid-template-columns: minmax(0, 1fr) 150px
+                              align-items: center
+                              margin: 0
+                              padding: 0
+                              card_margin: 0
+                            cards:
+                              - type: markdown
+                                content: <font color="Black" size="5">Tap a task to earn ★ points</font>
+                                card_mod:
+                                  style: |
+                                    ha-card { background: none !important; box-shadow: none !important; border: none !important; }
+                                    ha-markdown { padding: 0 8px !important; }
+                              - type: custom:bubble-card
+                                card_type: button
+                                button_type: name
+                                name: 1 / 2
+                                icon: mdi:chevron-right
+                                tap_action:
+                                  action: perform-action
+                                  perform_action: input_boolean.turn_on
+                                  target:
+                                    entity_id: input_boolean.todo_page_2
+                                button_action:
+                                  tap_action:
+                                    action: perform-action
+                                    perform_action: input_boolean.turn_on
+                                    target:
+                                      entity_id: input_boolean.todo_page_2
+                          - type: horizontal-stack
+                            cards:
+                              - type: todo-list
+                                entity: todo.mom   # <--- UPDATE THIS ENTITY
+                                title: Mom             # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--mom-default-primary-color, #fb8072) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.mom_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                              - type: todo-list
+                                entity: todo.dad   # <--- UPDATE THIS ENTITY
+                                title: Dad             # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--dad-default-primary-color, #80b1d3) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.dad_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                              - type: todo-list
+                                entity: todo.henry   # <--- UPDATE THIS ENTITY
+                                title: Henry           # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--henry-default-primary-color, #fdbf6f) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.henry_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                              - type: todo-list
+                                entity: todo.liesel   # <--- UPDATE THIS ENTITY
+                                title: Liesel          # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--liesel-default-primary-color, #cab2d6) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.liesel_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                    # Page 2: people 5-7
+                    - type: conditional
+                      conditions:
+                        - condition: state
+                          entity: input_boolean.todo_page_2
+                          state: "on"
+                      card:
+                        type: vertical-stack
+                        cards:
+                          - type: custom:layout-card
+                            layout_type: custom:grid-layout
+                            layout:
+                              grid-template-columns: minmax(0, 1fr) 150px
+                              align-items: center
+                              margin: 0
+                              padding: 0
+                              card_margin: 0
+                            cards:
+                              - type: markdown
+                                content: <font color="Black" size="5">Tap a task to earn ★ points</font>
+                                card_mod:
+                                  style: |
+                                    ha-card { background: none !important; box-shadow: none !important; border: none !important; }
+                                    ha-markdown { padding: 0 8px !important; }
+                              - type: custom:bubble-card
+                                card_type: button
+                                button_type: name
+                                name: 2 / 2
+                                icon: mdi:chevron-left
+                                tap_action:
+                                  action: perform-action
+                                  perform_action: input_boolean.turn_off
+                                  target:
+                                    entity_id: input_boolean.todo_page_2
+                                button_action:
+                                  tap_action:
+                                    action: perform-action
+                                    perform_action: input_boolean.turn_off
+                                    target:
+                                      entity_id: input_boolean.todo_page_2
+                          - type: horizontal-stack
+                            cards:
+                              - type: todo-list
+                                entity: todo.alvin   # <--- UPDATE THIS ENTITY
+                                title: Alvin           # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--alvin-default-primary-color, #8dd3c7) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.alvin_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                              - type: todo-list
+                                entity: todo.laurel   # <--- UPDATE THIS ENTITY
+                                title: Laurel          # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--laurel-default-primary-color, #fccde5) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.laurel_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+                              - type: todo-list
+                                entity: todo.peter   # <--- UPDATE THIS ENTITY
+                                title: Peter           # <--- UPDATE THIS NAME
+                                hide_create: true
+                                card_mod:
+                                  style:
+                                    ha-card $: |
+                                      .card-header {
+                                        background: var(--peter-default-primary-color, #e5c94b) !important;
+                                        color: #333333 !important;
+                                        padding: 10px 14px !important;
+                                        font-size: 1.3em !important;
+                                        line-height: 1.3 !important;
+                                        font-weight: 600 !important;
+                                      }
+                                      .card-header::after {
+                                        content: "  ★ {{ states('input_number.peter_points') | int(0) }}";
+                                        font-weight: 700;
+                                      }
+                                    .: |
+                                      ha-card {
+                                        height: 648px !important;
+                                        display: flex !important;
+                                        flex-direction: column !important;
+                                        overflow: hidden !important;
+                                        background: rgba(255, 255, 255, 0.6) !important;
+                                        border-radius: 18px !important;
+                                        box-shadow: none !important;
+                                      }
+                                      ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                                      ha-list > .header { display: none !important; }
+                                      .header { margin-top: 0 !important; padding-inline: 16px 4px !important; }
+                                      .header h2 { margin: 0 !important; font-size: 0.9em !important; color: var(--secondary-text-color) !important; }
+                                      .divider { margin: 4px 0 !important; }
+                                      ha-check-list-item { min-height: 52px !important; font-size: 1.1em !important; --mdc-list-side-padding: 8px; }
+                                      .summary { white-space: normal !important; line-height: 1.2 !important; }
+                                      .completed .summary { opacity: 0.5 !important; }
+
+              # Tab 2: Family Quest (Half-Screen Portrait Game Mode)
               - type: conditional
                 conditions:
                   - condition: state
-                    entity: input_boolean.todo_page_2
-                    state: "on"
+                    entity: input_select.family_panel
+                    state: "Quest"
                 card:
-                  type: vertical-stack
+                  type: custom:skylight-quest-card
+                  mode: portrait-half
+                  asset_base: /local/skylight-quest/art
+                  card_height: 710px
+                  fullscreen_path: family-quest-portrait
+                  parents_hash: "#questparents"
+
+              # Tab 3: Meals & Shopping
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_select.family_panel
+                    state: "Meals & Shopping"
+                card:
+                  type: custom:layout-card
+                  layout_type: custom:grid-layout
+                  layout:
+                    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr)
+                    grid-gap: 10px
+                    margin: 0
+                    padding: 0
+                    card_margin: 0
                   cards:
-                    - type: custom:layout-card
-                      layout_type: custom:grid-layout
-                      layout:
-                        grid-template-columns: minmax(0, 1fr) 150px
-                        align-items: center
-                        margin: 0
-                        padding: 0
-                        card_margin: 0
-                      cards:
-                        - type: markdown
-                          content: <font color="Black" size="6">To-Do</font>
-                          card_mod:
-                            style: |
-                              ha-card { background: none !important; box-shadow: none !important; border: none !important; }
-                              ha-markdown { padding: 0 8px !important; }
-                        - type: custom:bubble-card
-                          card_type: button
-                          button_type: name
-                          name: 2 / 2
-                          icon: mdi:chevron-left
-                          tap_action:
-                            action: perform-action
-                            perform_action: input_boolean.turn_off
-                            target:
-                              entity_id: input_boolean.todo_page_2
-                          # Same action for a tap anywhere on the button (tap_action alone only covers the icon)
-                          button_action:
-                            tap_action:
-                              action: perform-action
-                              perform_action: input_boolean.turn_off
-                              target:
-                                entity_id: input_boolean.todo_page_2
-                    - type: horizontal-stack
-                      cards:
-                        - type: todo-list
-                          entity: todo.alvin   # <--- UPDATE THIS ENTITY
-                          title: Alvin           # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the alvin color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--alvin-default-primary-color, #8dd3c7) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-                        - type: todo-list
-                          entity: todo.laurel   # <--- UPDATE THIS ENTITY
-                          title: Laurel          # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the laurel color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--laurel-default-primary-color, #fccde5) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-                        - type: todo-list
-                          entity: todo.peter   # <--- UPDATE THIS ENTITY
-                          title: Peter           # <--- UPDATE THIS NAME
-                          hide_create: true
-                          card_mod:
-                            style:
-                              # Colored name strip (uses the peter color from themes/skylight.yaml)
-                              ha-card $: |
-                                .card-header {
-                                  background: var(--peter-default-primary-color, #e5c94b) !important;
-                                  color: #333333 !important;
-                                  padding: 10px 16px !important;
-                                  font-size: 1.35em !important;
-                                  line-height: 1.3 !important;
-                                  font-weight: 600 !important;
-                                }
-                              .: |
-                                ha-card {
-                                  height: 430px !important;
-                                  display: flex !important;
-                                  flex-direction: column !important;
-                                  overflow: hidden !important;
-                                  background: rgba(255, 255, 255, 0.6) !important;
-                                  border-radius: 18px !important;
-                                  box-shadow: none !important;
-                                }
-                                /* The list scrolls inside the card; the name strip stays put */
-                                ha-sortable {
-                                  flex: 1 1 auto !important;
-                                  min-height: 0 !important;
-                                  overflow-y: auto !important;
-                                  scrollbar-width: none;
-                                }
-                                /* Hide the "Active" heading and its reorder menu */
-                                ha-list > .header {
-                                  display: none !important;
-                                }
-                                /* Compact "Completed" heading */
-                                .header {
-                                  margin-top: 0 !important;
-                                  padding-inline: 16px 4px !important;
-                                }
-                                .header h2 {
-                                  margin: 0 !important;
-                                  font-size: 0.9em !important;
-                                  color: var(--secondary-text-color) !important;
-                                }
-                                .divider {
-                                  margin: 4px 0 !important;
-                                }
-                                /* Large touch-friendly rows; long items wrap instead of being cut off */
-                                ha-check-list-item {
-                                  min-height: 52px !important;
-                                  font-size: 1.1em !important;
-                                  --mdc-list-side-padding: 8px;
-                                }
-                                .summary {
-                                  white-space: normal !important;
-                                  line-height: 1.2 !important;
-                                }
-                                .completed .summary {
-                                  opacity: 0.5 !important;
-                                }
-          # --- End TO-DO BAND ---
+                    - type: custom:week-planner-card
+                      title: This Week's Dinners
+                      calendars:
+                        - entity: calendar.meals # <--- UPDATE THIS ENTITY
+                          name: Dinners
+                          color: "#e6a62c"
+                      days: 7
+                      startingDay: today
+                      showNavigation: false
+                      showWeekDayText: true
+                      compact: true
+                      locale: en
+                      card_mod:
+                        style: |
+                          ha-card { height: 710px !important; background: rgba(255,255,255,0.68) !important; border-radius: 18px !important; box-shadow: none !important; overflow-y: auto !important; }
+                          .container { display: flex !important; flex-direction: column !important; gap: 6px !important; }
+                          .day { display: flex !important; align-items: center !important; gap: 10px !important; border-bottom: 1px solid rgba(42,36,32,0.12) !important; padding: 6px 8px !important; }
+                    - type: todo-list
+                      entity: todo.shopping_list # <--- UPDATE THIS ENTITY
+                      title: Shopping List
+                      hide_create: true
+                      card_mod:
+                        style:
+                          ha-card $: |
+                            .card-header { background: #8dd3c7 !important; color: #2a2420 !important; padding: 10px 16px !important; font-size: 1.3em !important; font-weight: 700 !important; }
+                          .: |
+                            ha-card { height: 710px !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; background: rgba(255,255,255,0.68) !important; border-radius: 18px !important; box-shadow: none !important; }
+                            ha-sortable { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+                            ha-list > .header { display: none !important; }
+          # --- End BOTTOM PANEL BAND ---
           # --- START POPUP (Hidden) ---
           # Standalone pop-up format: requires Bubble Card v3.2.0 or higher
           - type: custom:bubble-card
@@ -1267,3 +1247,127 @@ views:
                           if (states['input_select.calendar_select'].state == 'Family') return "var(--family-default-primary-color)";
                           return "gray";
                         ]]]
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#questparents"
+            button_type: name
+            name: Family Quest — Parent Controls
+            icon: mdi:wrench
+            show_icon: true
+            show_name: true
+            cards:
+              - type: entities
+                title: Settings & Point Correction
+                entities:
+                  - entity: input_select.game_player
+                  - entity: input_number.game_adjust_amount
+                  - entity: input_number.game_todo_points
+                  - entity: input_number.game_home_unlock_streak
+              - type: horizontal-stack
+                cards:
+                  - type: custom:button-card
+                    name: Apply Point Correction
+                    icon: mdi:check-bold
+                    tap_action:
+                      action: call-service
+                      service: script.game_adjust
+                    styles:
+                      card:
+                        - background-color: "#f5b700"
+                        - color: "#2a2420"
+                        - font-weight: bold
+                  - type: custom:button-card
+                    name: Start New Day (Clear Completed Tasks)
+                    icon: mdi:weather-sunny
+                    tap_action:
+                      action: call-service
+                      service: script.game_new_day_clear_completed
+                    styles:
+                      card:
+                        - background-color: "#2d8a68"
+                        - color: "#fffaf0"
+                        - font-weight: bold
+              - type: todo-list
+                entity: todo.quest_chores # <--- UPDATE THIS ENTITY
+                title: Quest Chores — e.g. Make bed (5)
+              - type: todo-list
+                entity: todo.quest_rewards # <--- UPDATE THIS ENTITY
+                title: Quest Rewards — e.g. Pick dinner (75)
+
+  # ============================================================================
+  # VIEW 2: FAMILY QUEST FULL-SCREEN PORTRAIT (1080 x 1920)
+  # ============================================================================
+  - type: panel
+    title: Family Quest (Portrait)
+    path: family-quest-portrait
+    theme: Skylight
+    icon: mdi:sword-cross
+    background:
+      opacity: 62
+      alignment: center
+      size: cover
+      repeat: repeat
+      attachment: fixed
+      image: /local/calbackgrd.png # <--- UPDATE THIS ENTITY
+    cards:
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        layout:
+          height: calc(100dvh - var(--header-height, 56px))
+          grid-template-columns: minmax(0, 1fr)
+          grid-template-rows: minmax(0, 1fr)
+          margin: 0
+          padding: 10px 14px 14px 14px
+          card_margin: 0
+        cards:
+          - type: custom:skylight-quest-card
+            mode: portrait
+            asset_base: /local/skylight-quest/art
+            split_path: family-calendar-portrait
+            parents_hash: "#questparents"
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#questparents"
+            button_type: name
+            name: Family Quest — Parent Controls
+            icon: mdi:wrench
+            show_icon: true
+            show_name: true
+            cards:
+              - type: entities
+                title: Settings & Point Correction
+                entities:
+                  - entity: input_select.game_player
+                  - entity: input_number.game_adjust_amount
+                  - entity: input_number.game_todo_points
+                  - entity: input_number.game_home_unlock_streak
+              - type: horizontal-stack
+                cards:
+                  - type: custom:button-card
+                    name: Apply Point Correction
+                    icon: mdi:check-bold
+                    tap_action:
+                      action: call-service
+                      service: script.game_adjust
+                    styles:
+                      card:
+                        - background-color: "#f5b700"
+                        - color: "#2a2420"
+                        - font-weight: bold
+                  - type: custom:button-card
+                    name: Start New Day (Clear Completed Tasks)
+                    icon: mdi:weather-sunny
+                    tap_action:
+                      action: call-service
+                      service: script.game_new_day_clear_completed
+                    styles:
+                      card:
+                        - background-color: "#2d8a68"
+                        - color: "#fffaf0"
+                        - font-weight: bold
+              - type: todo-list
+                entity: todo.quest_chores # <--- UPDATE THIS ENTITY
+                title: Quest Chores — e.g. Make bed (5)
+              - type: todo-list
+                entity: todo.quest_rewards # <--- UPDATE THIS ENTITY
+                title: Quest Rewards — e.g. Pick dinner (75)

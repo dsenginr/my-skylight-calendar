@@ -1,6 +1,6 @@
 # Expansion Plan – Family Quest, to-do points, meals & shopping
 
-> **Status:** not built yet. Sections 0 and 1 (portrait dashboard on the 7-person setup) are done: `dashboard_portrait.yaml` is on `main`. Sections 2–7 are the remaining work. It builds on [GAMIFICATION_PLAN.md](GAMIFICATION_PLAN.md).
+> **Status: Implemented** on the `family-quest` branch. Builds out `packages/family_game.yaml`, `packages/family_calendar.yaml` (`family_panel`), `themes/skylight.yaml`, `dashboard.yaml` (`family-quest` & `home` views), `dashboard_portrait.yaml` (half-screen bottom tabs + full-screen `family-quest-portrait` view), and the custom `www/skylight-quest/skylight-quest-card.js` storybook game card with folk-art artwork, character customization, unified shop, and streak-unlocked cottage decorator.
 
 ## Context
 
