@@ -72,7 +72,8 @@ The hardware I originally used I chose based on what I mentioned above plus with
 * **"Add Event" Popup:** A custom UI to add events to specific calendars directly from the screen.
 * **Weather & Date:** Beautiful, glanceable header.
 * **Responsive:** Font sizes and spacing adapt to narrower screens (tablet and phone). The number of days shown follows the view selector (Today, Tomorrow, Week, Biweek, Month).
-* **Portrait Layout with To-Do Lists:** A separate dashboard for a screen mounted in portrait, with per-person checklists. See [Portrait Layout](#-portrait-layout-optional).
+* **Portrait Layout with To-Do Lists:** A separate dashboard for a screen mounted in portrait, with per-person checklists, half-screen Family Quest tab, and Meals & Shopping tab. See [Portrait Layout](#-portrait-layout-optional).
+* **Family Quest & Home Views:** Daily task progress tied directly to an illustrated storybook adventure trail, points (`★`), streaks, badges, character customization shop (costumes, hats, chore gear, companions), family reward shop, and a streak-unlocked one-room cottage decorator across Landscape, Portrait Full-Screen, and Portrait Half-Screen modes. See [Family Quest Setup](#-family-quest-setup).
 
 ---
 
@@ -92,7 +93,8 @@ You must have [HACS](https://hacs.xyz/) installed. Please install the following 
 * `weather-card`
 * `browser_mod` (Required for the popups to work)
 * `layout-card` (Required for the Sections view)
-* `button-card` (Required for the popup to add event)
+* `button-card` (Required for the popup to add event and parent controls)
+* **Local Custom Card:** Copy `www/skylight-quest/` (including `skylight-quest-card.js` and `art/`) to `/config/www/skylight-quest/` and register `/local/skylight-quest/skylight-quest-card.js` (JavaScript Module) under **Settings → Dashboards → Resources**.
 
 *Note: In Settings → Devices & Services, make sure Browser Mod appears as an Integration (tile) and not only under HACS. 
 If it isn’t there, click Add Integration → Browser Mod and finish the flow, then restart HA.
@@ -109,8 +111,8 @@ Installing via HACS only downloads files; you must add the integration so HA reg
    ```
 
 3. Create a folder named `packages` in your HA config directory (if you don't have one).
-4. Download [packages/family_calendar.yaml](packages/family_calendar.yaml) from this repo.
-5. Search for string [ #<--- UPDATE THIS ENTITY]  and update the calendar entity ID to match your environment. Check section 3 for more details.
+4. Download [packages/family_calendar.yaml](packages/family_calendar.yaml) and [packages/family_game.yaml](packages/family_game.yaml) from this repo.
+5. Search for string [ #<--- UPDATE THIS ENTITY]  and update the calendar / to-do entity IDs to match your environment. Check section 3 and the Family Quest section for more details.
 6. Place the file inside your `packages/` folder.
 7. **Restart Home Assistant**.
 
@@ -182,7 +184,10 @@ From top to bottom it shows:
 1. **Header:** clock, date, current weather and forecast.
 2. **Controls:** the 7 people's filter buttons on one row; Family, Birthdays, Holidays, the view selector and Add Event on the next.
 3. **Calendar:** fills all the remaining height. Week is one tall row of 7 days, Biweek two rows, Month five or six. Today and Tomorrow use full-width columns.
-4. **To-Do:** one checklist per person. Tap a checkbox to tick an item off. Mom, Dad, Henry and Liesel are on page 1 and Alvin, Laurel and Peter on page 2; the arrow button on the right switches page.
+4. **Bottom Panel (Half-Screen):** 3 tabs (`To-Do Lists | Family Quest | Meals & Shopping`).
+   * **To-Do Lists:** one checklist per person with live `★` points in each colored name strip (4 on page 1, 3 on page 2).
+   * **Family Quest:** half-screen game mode with the illustrated quest map, today's task progress, hero studio, full game shop, and streak-unlocked cottage decorator — plus a `⛶ Full` button to switch to the full-screen `family-quest-portrait` view.
+   * **Meals & Shopping:** weekly dinners from `calendar.meals` beside `todo.shopping_list`.
 
 ### Setup
 
@@ -201,6 +206,42 @@ From top to bottom it shows:
 * **Kiosk:** to show this layout with the Windows kiosk scripts, pass the portrait dashboard's URL (ending in `/family-calendar-portrait`) to `windows-kiosk/3-install-kiosk.ps1 -Url ...`.
 * **Adding items:** the lists are check-off only on this screen. Add items from the Home Assistant app or the To-do lists panel. To clear ticked items, use the menu next to "Completed".
 * **Page arrow:** the current page is stored in a helper, so it is shared by every screen showing this dashboard.
+
+---
+
+## ⚔️ Family Quest Setup
+
+Family Quest turns everyone's daily Home Assistant to-do tasks into progress along an illustrated storybook adventure trail in **Landscape (`1920×1080`)**, **Portrait Full-Screen (`1080×1920`)**, and **Portrait Half-Screen (`1080×1920`)**.
+
+### 1. Copy the Game Card & Artwork
+1. Copy the entire `www/skylight-quest/` folder (`skylight-quest-card.js` and `art/`) into `/config/www/skylight-quest/` in Home Assistant.
+2. In Home Assistant go to **Settings → Dashboards → ⋮ → Resources → Add Resource**:
+   * **URL:** `/local/skylight-quest/skylight-quest-card.js`
+   * **Resource type:** `JavaScript Module`
+
+### 2. Create Required To-Do Lists, Meals Calendar & Shopping List
+Under **Settings → Devices & Services → Add Integration → Local To-do**:
+1. Create per-person lists (if not already created): `Mom`, `Dad`, `Henry`, `Liesel`, `Alvin`, `Laurel`, `Peter` (`todo.mom` … `todo.peter`).
+2. Create `Quest Chores` (`todo.quest_chores`) and seed starter bonus chores with points in brackets, e.g.:
+   * `Make bed (5)`, `Empty dishwasher (10)`, `Feed the dog (5)`, `Take out trash (10)`, `Homework done (10)`, `Tidy room (10)`, `Help with dinner (15)`, `Laundry folded (10)`
+3. Create `Quest Rewards` (`todo.quest_rewards`) and seed starter family rewards with costs in brackets, e.g.:
+   * `30 min screen time (50)`, `Pick dinner (75)`, `Stay up 30 min late (100)`, `Movie night pick (60)`, `Treat from the store (80)`, `Skip a chore (40)`
+4. Create `Shopping List` (`todo.shopping_list`) and a Local Calendar named `Meals` (`calendar.meals`) for weekly dinners.
+
+### 3. How Scoring, Customization & the Cozy Cottage Work
+* **Daily Task Progress:** Ticking an item on a person's daily `todo.<name>` list (either in the To-Do tab/Home page or directly inside Family Quest) earns `game_todo_points` (default `5 ★`), marks them active today, and moves their hero token along the 11-step Quest Trail toward Chore Castle. Unticking reverses the points.
+* **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate 🌱 First Quest, ⭐ 100 ★, 🏆 500 ★, 🔥 7-Day Streak, 🏡 Cottage Keeper, 💎 30-Day Legend, and 👑 Points Leader.
+* **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 6 Costumes, 5 Hats, 5 Chore Gear props, 4 Sidekick Companions, 10 Cottage Decorations, or real-world Family Rewards.
+* **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` unlocks unlimited decor slots). Drag furniture anywhere inside the room to save its layout.
+* **Parent Controls (`🔧 Parents`):** Edit `todo.quest_chores` / `todo.quest_rewards`, adjust points, tune `game_todo_points` or `game_home_unlock_streak`, and tap **Start New Day** to clear yesterday's completed tasks without deducting earned points.
+
+### 4. Local Interactive Browser Preview (No Home Assistant Required)
+Run a static web server from the repo root and open `/preview/` in your browser to test Landscape, Portrait Full-Screen, and Portrait Half-Screen modes with interactive mock family data:
+
+```sh
+python -m http.server 8123
+# Open http://localhost:8123/preview/
+```
 
 ---
 

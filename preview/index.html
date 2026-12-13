@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skylight Family Quest — Interactive Preview</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ovo&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-font-family: 'Ovo', Georgia, serif;
+      --mom-default-primary-color: #fb8072;
+      --dad-default-primary-color: #80b1d3;
+      --henry-default-primary-color: #fdbf6f;
+      --liesel-default-primary-color: #cab2d6;
+      --alvin-default-primary-color: #8dd3c7;
+      --laurel-default-primary-color: #fccde5;
+      --peter-default-primary-color: #e5c94b;
+      --family-default-primary-color: #4A90E2;
+      --quest-gold: #f5b700;
+      --header-height: 0px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--primary-font-family);
+      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.22)), url('../calbackgrd.png') center/cover no-repeat fixed;
+      color: #2a2420;
+    }
+
+    .pv-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pv-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      background: #2a2420;
+      color: #f6ebd4;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+    .pv-bar.is-hidden { display: none; }
+    .pv-bar-left, .pv-bar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pv-mode-btn {
+      background: rgba(255,255,255,0.12);
+      color: #f6ebd4;
+      border: 1px solid rgba(246,235,212,0.35);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pv-mode-btn.is-active {
+      background: #f5b700;
+      color: #2a2420;
+      border-color: #f5b700;
+      font-weight: 700;
+    }
+
+    .pv-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+    }
+
+    /* Portrait Half-Screen Skylight Layout (mirrors dashboard_portrait.yaml) */
+    .pv-half-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 184px 124px minmax(0, 1fr) 780px;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      padding: 4px;
+    }
+
+    .pv-top-header {
+      display: grid;
+      grid-template-columns: 26fr 34fr 40fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+    }
+    .pv-clock { text-align: center; }
+    .pv-clock-time { font-size: 4.1em; line-height: 1; }
+    .pv-clock-date { font-size: 1.25em; margin-top: 6px; }
+    .pv-weather-box {
+      background: rgba(255,255,255,0.58);
+      border-radius: 18px;
+      padding: 12px 16px;
+      height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pv-weather-big { font-size: 2em; font-weight: 700; }
+
+    .pv-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pv-filter-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pv-ctrl-row2 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) 1.4fr 220px;
+      gap: 8px;
+    }
+    .pv-chip {
+      border-radius: 999px;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95em;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .pv-cal-card {
+      background: rgba(255,255,255,0.62);
+      border-radius: 24px;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 6px;
+      overflow: hidden;
+    }
+    .pv-cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.55em;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+    .pv-cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      height: 100%;
+    }
+    .pv-cal-col {
+      border: 1px solid rgba(245,245,245,0.9);
+      background: rgba(255,255,255,0.35);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+    }
+    .pv-cal-dayhdr { font-weight: 700; text-align: center; font-size: 0.95em; }
+    .pv-cal-num { font-size: 1.8em; font-weight: 700; text-align: center; }
+    .pv-cal-num.is-today { background: orange; border-radius: 6px; padding: 0 6px; display: inline-block; margin: 0 auto; }
+    .pv-ev {
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 0.85em;
+      line-height: 1.2;
+      color: #2a2420;
+    }
+
+    .pv-bottom-band {
+      display: grid;
+      grid-template-rows: 52px minmax(0, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+    .pv-bottom-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pv-btab {
+      border-radius: 999px;
+      border: 2px solid #2a2420;
+      background: rgba(255,255,255,0.78);
+      font-family: inherit;
+      font-size: 1.05em;
+      font-weight: 700;
+      cursor: pointer;
+      color: #2a2420;
+    }
+    .pv-btab.is-active {
+      background: #f5b700;
+    }
+
+    .pv-todo-half-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      height: 100%;
+      min-height: 0;
+    }
+    .pv-todo-col {
+      background: rgba(255,255,255,0.68);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pv-todo-hdr {
+      padding: 10px 14px;
+      font-size: 1.25em;
+      font-weight: 700;
+    }
+    .pv-todo-items {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .pv-todo-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .pv-meals-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      height: 100%;
+    }
+    .pv-card-box {
+      background: rgba(255,255,255,0.75);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="pv-shell">
+    <div class="pv-bar" id="pv-bar">
+      <div class="pv-bar-left">
+        <strong>Skylight Family Quest Preview</strong>
+        <button class="pv-mode-btn" data-mode="landscape">Landscape (1920×1080)</button>
+        <button class="pv-mode-btn" data-mode="portrait">Portrait Full (1080×1920)</button>
+        <button class="pv-mode-btn" data-mode="portrait-half">Portrait Half-Screen (1080×1920)</button>
+      </div>
+      <div class="pv-bar-right">
+        <button class="pv-mode-btn" id="pv-reset">Reset Demo Data</button>
+      </div>
+    </div>
+    <div class="pv-viewport" id="pv-viewport"></div>
+  </div>
+
+  <script type="module">
+    import "../www/skylight-quest/skylight-quest-card.js";
+    import { MockHassServer } from "./mock-ha.js";
+
+    const params = new URLSearchParams(window.location.search);
+    let currentMode = params.get("mode") || "landscape";
+    const hideChrome = params.get("chrome") === "0";
+    if (hideChrome) document.getElementById("pv-bar").classList.add("is-hidden");
+
+    const viewport = document.getElementById("pv-viewport");
+    const server = new MockHassServer((hass) => {
+      const card = viewport.querySelector("skylight-quest-card");
+      if (card) card.hass = hass;
+      if (currentMode === "portrait-half") renderHalfAuxPanels(hass);
+    });
+
+    function mount() {
+      document.querySelectorAll(".pv-mode-btn[data-mode]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.mode === currentMode);
+      });
+      viewport.innerHTML = "";
+
+      if (currentMode === "landscape" || currentMode === "portrait") {
+        const card = document.createElement("skylight-quest-card");
+        card.setConfig({
+          mode: currentMode,
+          asset_base: "../www/skylight-quest/art",
+          fullscreen_path: "family-quest-portrait",
+          split_path: "portrait-half",
+        });
+        card.hass = server.buildHass();
+        card.addEventListener("skylight-navigate", (e) => {
+          e.preventDefault();
+          const target = e.detail?.path;
+          if (target === "family-calendar-portrait" || target === "portrait-half") {
+            currentMode = "portrait-half";
+            mount();
+          } else if (target === "family-quest-portrait") {
+            currentMode = "portrait";
+            mount();
+          }
+        });
+        viewport.appendChild(card);
+      } else {
+        mountHalfScreen();
+      }
+    }
+
+    function mountHalfScreen() {
+      const hass = server.buildHass();
+      const activePanel = hass.states["input_select.family_panel"]?.state || "Quest";
+
+      viewport.innerHTML = `
+        <div class="pv-half-layout">
+          <div class="pv-top-header">
+            <div class="pv-clock">
+              <div class="pv-clock-time">17:40</div>
+              <div class="pv-clock-date">Saturday · December 12, 2026</div>
+            </div>
+            <div class="pv-weather-box">
+              <div class="pv-weather-big">☀️ 54°F</div>
+              <div>Clear & crisp · Wind 6 mph</div>
+              <div>Feels like 52°F</div>
+            </div>
+            <div class="pv-weather-box">
+              <strong>5-Day Forecast</strong>
+              <div>Sun 56° / 41° · Mon 52° / 38° · Tue 58° / 42°</div>
+              <div>Wed 60° / 44° · Thu 55° / 39°</div>
+            </div>
+          </div>
+
+          <div class="pv-controls">
+            <div class="pv-filter-row">
+              <div class="pv-chip" style="background:var(--mom-default-primary-color)">Mom</div>
+              <div class="pv-chip" style="background:var(--dad-default-primary-color)">Dad</div>
+              <div class="pv-chip" style="background:var(--henry-default-primary-color)">Henry</div>
+              <div class="pv-chip" style="background:var(--liesel-default-primary-color)">Liesel</div>
+              <div class="pv-chip" style="background:var(--alvin-default-primary-color)">Alvin</div>
+              <div class="pv-chip" style="background:var(--laurel-default-primary-color)">Laurel</div>
+              <div class="pv-chip" style="background:var(--peter-default-primary-color)">Peter</div>
+            </div>
+            <div class="pv-ctrl-row2">
+              <div class="pv-chip" style="background:var(--family-default-primary-color); color:#fff">Family</div>
+              <div class="pv-chip" style="background:#33a02c; color:#fff">Birthdays</div>
+              <div class="pv-chip" style="background:#ff7f00; color:#fff">Holidays</div>
+              <div class="pv-chip" style="background:rgba(255,255,255,0.75)">Week ▾</div>
+              <div class="pv-chip" style="background:#393745; color:#fff">+ Add Event</div>
+            </div>
+          </div>
+
+          <div class="pv-cal-card">
+            <div class="pv-cal-nav"><span>‹ Dec 7 – Dec 13, 2026 ›</span><span>Skylight Week</span></div>
+            <div class="pv-cal-days">
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#2e7d32">Mon</div><div class="pv-cal-num">7</div><div class="pv-ev" style="background:var(--henry-default-primary-color)">15:30 Soccer</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#2e7d32">Tue</div><div class="pv-cal-num">8</div><div class="pv-ev" style="background:var(--liesel-default-primary-color)">16:00 Piano</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#2e7d32">Wed</div><div class="pv-cal-num">9</div><div class="pv-ev" style="background:var(--family-default-primary-color); color:#fff">18:00 Library</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#2e7d32">Thu</div><div class="pv-cal-num">10</div><div class="pv-ev" style="background:var(--laurel-default-primary-color)">15:45 Art Club</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#2e7d32">Fri</div><div class="pv-cal-num">11</div><div class="pv-ev" style="background:var(--mom-default-primary-color)">18:30 Movie Night</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#d32f2f">Sat</div><div class="pv-cal-num is-today">12</div><div class="pv-ev" style="background:var(--henry-default-primary-color)">10:00 Game</div><div class="pv-ev" style="background:var(--dad-default-primary-color)">14:00 Park</div></div>
+              <div class="pv-cal-col"><div class="pv-cal-dayhdr" style="color:#d32f2f">Sun</div><div class="pv-cal-num">13</div><div class="pv-ev" style="background:var(--family-default-primary-color); color:#fff">17:00 Family Dinner</div></div>
+            </div>
+          </div>
+
+          <div class="pv-bottom-band">
+            <div class="pv-bottom-tabs">
+              <button class="pv-btab ${activePanel === "To-Do" ? "is-active" : ""}" data-btab="To-Do">📋 To-Do Lists</button>
+              <button class="pv-btab ${activePanel === "Quest" ? "is-active" : ""}" data-btab="Quest">⚔️ Family Quest</button>
+              <button class="pv-btab ${activePanel === "Meals & Shopping" ? "is-active" : ""}" data-btab="Meals & Shopping">🍽️ Meals & Shopping</button>
+            </div>
+            <div id="pv-bottom-slot" style="min-height:0; height:100%;"></div>
+          </div>
+        </div>
+      `;
+
+      viewport.querySelectorAll("[data-btab]").forEach((b) => {
+        b.addEventListener("click", () => {
+          server.state.settings.family_panel = b.dataset.btab;
+          server._save();
+          mountHalfScreen();
+        });
+      });
+
+      const slot = document.getElementById("pv-bottom-slot");
+      if (activePanel === "Quest") {
+        const card = document.createElement("skylight-quest-card");
+        card.setConfig({
+          mode: "portrait-half",
+          asset_base: "../www/skylight-quest/art",
+          card_height: "710px",
+          fullscreen_path: "family-quest-portrait",
+        });
+        card.hass = hass;
+        card.addEventListener("skylight-navigate", (e) => {
+          e.preventDefault();
+          if (e.detail?.path === "family-quest-portrait") {
+            currentMode = "portrait";
+            mount();
+          }
+        });
+        slot.appendChild(card);
+      } else {
+        renderHalfAuxPanels(hass);
+      }
+    }
+
+    function renderHalfAuxPanels(hass) {
+      const slot = document.getElementById("pv-bottom-slot");
+      if (!slot) return;
+      const activePanel = hass.states["input_select.family_panel"]?.state || "Quest";
+      if (activePanel === "To-Do") {
+        const keys = ["mom", "dad", "henry", "liesel"];
+        slot.innerHTML = `<div class="pv-todo-half-grid">${keys.map((k) => {
+          const p = server.state.players[k];
+          return `
+            <div class="pv-todo-col">
+              <div class="pv-todo-hdr" style="background:var(--${k}-default-primary-color)">${p.name} ★ ${p.points}</div>
+              <div class="pv-todo-items">
+                ${p.todos.map((t) => `<label class="pv-todo-item"><input type="checkbox" ${t.status === "completed" ? "checked" : ""} data-tk="${k}" data-uid="${t.uid}" /><span>${t.summary}</span></label>`).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`;
+        slot.querySelectorAll("input[data-tk]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            hass.callService("todo", "update_item", {
+              entity_id: `todo.${cb.dataset.tk}`,
+              item: cb.dataset.uid,
+              status: cb.checked ? "completed" : "needs_action",
+            });
+          });
+        });
+      } else if (activePanel === "Meals & Shopping") {
+        slot.innerHTML = `
+          <div class="pv-meals-grid">
+            <div class="pv-card-box">
+              <h3 style="margin:0">🍽️ This Week's Dinners</h3>
+              <div><strong>Sat:</strong> Sheet-pan Chicken & Veggies</div>
+              <div><strong>Sun:</strong> Sunday Pasta & Garlic Bread</div>
+              <div><strong>Mon:</strong> Taco Night</div>
+              <div><strong>Tue:</strong> Teriyaki Salmon Bowls</div>
+              <div><strong>Wed:</strong> Grilled Cheese & Tomato Soup</div>
+              <div><strong>Thu:</strong> Stir-Fry Noodles</div>
+              <div><strong>Fri:</strong> Homemade Pizza</div>
+            </div>
+            <div class="pv-card-box">
+              <h3 style="margin:0; background:#8dd3c7; padding:8px 12px; border-radius:10px;">🛒 Shopping List</h3>
+              <label class="pv-todo-item"><input type="checkbox" /> Apples & bananas</label>
+              <label class="pv-todo-item"><input type="checkbox" /> Milk & eggs</label>
+              <label class="pv-todo-item"><input type="checkbox" /> Sourdough bread</label>
+              <label class="pv-todo-item"><input type="checkbox" checked /> Olive oil</label>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll(".pv-mode-btn[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.dataset.mode;
+        mount();
+      });
+    });
+    document.getElementById("pv-reset").addEventListener("click", () => {
+      server.reset();
+      mount();
+    });
+
+    window.addEventListener("DOMContentLoaded", mount);
+    mount();
+  </script>
+</body>
+</html>

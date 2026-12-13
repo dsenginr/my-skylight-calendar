@@ -76,3 +76,10 @@ Skylight:
   family-default-primary-color: "#4A90E2"
   birthdays-default-primary-color: "#33a02c"
   holidays-default-primary-color: "#ff7f00"
+
+  #### Family Quest accents
+  quest-gold: "#f5b700"
+  quest-parchment: "#f6ebd4"
+  quest-ink: "#2a2420"
+  quest-emerald: "#2d8a68"
+  quest-crimson: "#c94032"

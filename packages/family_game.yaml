@@ -1,0 +1,984 @@
+# ==============================================================================
+#  FAMILY QUEST - GAMIFICATION BACKEND PACKAGE
+# ==============================================================================
+#  INSTRUCTIONS:
+#  1. Place this file in your /config/packages/ folder alongside family_calendar.yaml.
+#  2. Create Local To-do lists:
+#       todo.mom ... todo.peter (one per family member)
+#       todo.quest_chores       (editable bonus chore list, e.g. "Empty dishwasher (10)")
+#       todo.quest_rewards      (editable family reward list, e.g. "Pick dinner (75)")
+#       todo.shopping_list      (shared family shopping list)
+#  3. Search for "# <--- UPDATE THIS ENTITY" if your todo entity IDs differ.
+#  4. Copy www/skylight-quest/ to /config/www/skylight-quest/ and add the Lovelace
+#     resource /local/skylight-quest/skylight-quest-card.js (JavaScript Module).
+#  5. RESTART Home Assistant.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. HELPERS (Per-person persistent helpers intentionally omit `initial:` so
+#    Home Assistant preserves points, streaks, owned items, outfits & rooms!)
+# ------------------------------------------------------------------------------
+input_number:
+  # --- Mom ---
+  mom_points:
+    name: Mom Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  mom_lifetime:
+    name: Mom Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  mom_streak:
+    name: Mom Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  mom_best_streak:
+    name: Mom Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  mom_todo_done:
+    name: Mom Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Dad ---
+  dad_points:
+    name: Dad Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  dad_lifetime:
+    name: Dad Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  dad_streak:
+    name: Dad Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  dad_best_streak:
+    name: Dad Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  dad_todo_done:
+    name: Dad Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Henry ---
+  henry_points:
+    name: Henry Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  henry_lifetime:
+    name: Henry Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  henry_streak:
+    name: Henry Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  henry_best_streak:
+    name: Henry Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  henry_todo_done:
+    name: Henry Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Liesel ---
+  liesel_points:
+    name: Liesel Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  liesel_lifetime:
+    name: Liesel Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  liesel_streak:
+    name: Liesel Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  liesel_best_streak:
+    name: Liesel Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  liesel_todo_done:
+    name: Liesel Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Alvin ---
+  alvin_points:
+    name: Alvin Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  alvin_lifetime:
+    name: Alvin Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  alvin_streak:
+    name: Alvin Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  alvin_best_streak:
+    name: Alvin Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  alvin_todo_done:
+    name: Alvin Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Laurel ---
+  laurel_points:
+    name: Laurel Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  laurel_lifetime:
+    name: Laurel Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  laurel_streak:
+    name: Laurel Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  laurel_best_streak:
+    name: Laurel Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  laurel_todo_done:
+    name: Laurel Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Peter ---
+  peter_points:
+    name: Peter Points
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:star-circle
+  peter_lifetime:
+    name: Peter Lifetime Points
+    min: 0
+    max: 1000000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+  peter_streak:
+    name: Peter Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:fire
+  peter_best_streak:
+    name: Peter Best Streak
+    min: 0
+    max: 3650
+    step: 1
+    mode: box
+    unit_of_measurement: "days"
+  peter_todo_done:
+    name: Peter Completed To-Dos
+    min: 0
+    max: 500
+    step: 1
+    mode: box
+
+  # --- Shared Game Settings ---
+  game_todo_points:
+    name: Points Per To-Do Item
+    min: 1
+    max: 100
+    step: 1
+    initial: 5
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:check-circle-outline
+  game_adjust_amount:
+    name: Point Adjustment
+    min: -100
+    max: 100
+    step: 5
+    initial: 0
+    mode: slider
+    unit_of_measurement: "★"
+    icon: mdi:scale-balance
+  game_home_unlock_streak:
+    name: Cottage Unlock Streak
+    min: 1
+    max: 30
+    step: 1
+    initial: 7
+    mode: box
+    unit_of_measurement: "days"
+    icon: mdi:home-heart
+
+input_boolean:
+  mom_active_today:
+    name: Mom Active Today
+    icon: mdi:check-decagram
+  dad_active_today:
+    name: Dad Active Today
+    icon: mdi:check-decagram
+  henry_active_today:
+    name: Henry Active Today
+    icon: mdi:check-decagram
+  liesel_active_today:
+    name: Liesel Active Today
+    icon: mdi:check-decagram
+  alvin_active_today:
+    name: Alvin Active Today
+    icon: mdi:check-decagram
+  laurel_active_today:
+    name: Laurel Active Today
+    icon: mdi:check-decagram
+  peter_active_today:
+    name: Peter Active Today
+    icon: mdi:check-decagram
+
+input_text:
+  # Owned cosmetic & decor IDs (comma-separated, e.g. "c_knt,h_wiz,d_rug")
+  mom_owned:
+    name: Mom Owned Items
+    max: 255
+  dad_owned:
+    name: Dad Owned Items
+    max: 255
+  henry_owned:
+    name: Henry Owned Items
+    max: 255
+  liesel_owned:
+    name: Liesel Owned Items
+    max: 255
+  alvin_owned:
+    name: Alvin Owned Items
+    max: 255
+  laurel_owned:
+    name: Laurel Owned Items
+    max: 255
+  peter_owned:
+    name: Peter Owned Items
+    max: 255
+
+  # Equipped outfit slots ("c=c_vil;h=;g=;p=")
+  mom_equipped:
+    name: Mom Equipped Outfit
+    max: 255
+  dad_equipped:
+    name: Dad Equipped Outfit
+    max: 255
+  henry_equipped:
+    name: Henry Equipped Outfit
+    max: 255
+  liesel_equipped:
+    name: Liesel Equipped Outfit
+    max: 255
+  alvin_equipped:
+    name: Alvin Equipped Outfit
+    max: 255
+  laurel_equipped:
+    name: Laurel Equipped Outfit
+    max: 255
+  peter_equipped:
+    name: Peter Equipped Outfit
+    max: 255
+
+  # Cottage room decor coordinates ("d_rug@48,82,d_frp@50,56")
+  mom_room:
+    name: Mom Cottage Layout
+    max: 255
+  dad_room:
+    name: Dad Cottage Layout
+    max: 255
+  henry_room:
+    name: Henry Cottage Layout
+    max: 255
+  liesel_room:
+    name: Liesel Cottage Layout
+    max: 255
+  alvin_room:
+    name: Alvin Cottage Layout
+    max: 255
+  laurel_room:
+    name: Laurel Cottage Layout
+    max: 255
+  peter_room:
+    name: Peter Cottage Layout
+    max: 255
+
+input_select:
+  game_player:
+    name: Active Quest Player
+    options:
+      - Mom
+      - Dad
+      - Henry
+      - Liesel
+      - Alvin
+      - Laurel
+      - Peter
+    initial: Mom
+    icon: mdi:account-star
+
+  game_chore:
+    name: Bonus Chore
+    options:
+      - "Add chores in the Quest Chores list (0)"
+    icon: mdi:broom
+
+  game_reward:
+    name: Family Reward
+    options:
+      - "Add rewards in the Quest Rewards list (0)"
+    icon: mdi:gift
+
+# ------------------------------------------------------------------------------
+# 2. SCRIPTS
+# ------------------------------------------------------------------------------
+script:
+  game_award:
+    alias: "Quest: Award Points"
+    mode: queued
+    fields:
+      player:
+        description: Player name (Mom..Peter)
+        required: true
+      points:
+        description: Points to add (negative to revert)
+        required: true
+      reason:
+        description: Reason for logbook entry
+        required: false
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ player | string | trim | lower }}"
+          pts: "{{ points | int(0) }}"
+          why: "{{ reason | default('Quest', true) | string | trim }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and pts != 0 }}"
+      - variables:
+          cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
+          cur_life: "{{ states('input_number.' ~ p_key ~ '_lifetime') | int(0) }}"
+          new_pts: "{{ [0, [100000, cur_pts + pts] | min] | max }}"
+          new_life: "{{ [0, [1000000, cur_life + pts] | min] | max }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.{{ p_key }}_points"
+        data:
+          value: "{{ new_pts }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.{{ p_key }}_lifetime"
+        data:
+          value: "{{ new_life }}"
+      - if:
+          - condition: template
+            value_template: "{{ pts > 0 }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: "input_boolean.{{ p_key }}_active_today"
+      - action: logbook.log
+        data:
+          name: Family Quest
+          message: >
+            {% if pts > 0 %}
+              {{ p_key | title }} earned {{ pts }} ★ ({{ why }})
+            {% else %}
+              {{ p_key | title }} lost {{ pts | abs }} ★ ({{ why }})
+            {% endif %}
+
+  game_award_selected:
+    alias: "Quest: Award Selected Chore"
+    mode: queued
+    fields:
+      player:
+        description: Optional player override
+        required: false
+      chore_label:
+        description: Optional chore label override like "Empty dishwasher (10)"
+        required: false
+    sequence:
+      - variables:
+          chosen_player: "{{ player | default(states('input_select.game_player'), true) }}"
+          chosen_chore: "{{ chore_label | default(states('input_select.game_chore'), true) | string }}"
+          matches: "{{ chosen_chore | regex_findall('\\((\\d+)\\)\\s*$') }}"
+          pts: "{{ matches[0] | int(0) if matches | length > 0 else 0 }}"
+          clean_reason: "{{ chosen_chore | regex_replace('\\s*\\(\\d+\\)\\s*$', '') | trim }}"
+      - condition: template
+        value_template: "{{ pts > 0 }}"
+      - action: script.game_award
+        data:
+          player: "{{ chosen_player }}"
+          points: "{{ pts }}"
+          reason: "{{ clean_reason }}"
+
+  game_redeem_selected:
+    alias: "Quest: Redeem Selected Reward"
+    mode: queued
+    fields:
+      player:
+        description: Optional player override
+        required: false
+      reward_label:
+        description: Optional reward label override like "Pick dinner (75)"
+        required: false
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          chosen_player: "{{ player | default(states('input_select.game_player'), true) }}"
+          p_key: "{{ chosen_player | string | trim | lower }}"
+          chosen_reward: "{{ reward_label | default(states('input_select.game_reward'), true) | string }}"
+          matches: "{{ chosen_reward | regex_findall('\\((\\d+)\\)\\s*$') }}"
+          cost: "{{ matches[0] | int(0) if matches | length > 0 else 0 }}"
+          reward_name: "{{ chosen_reward | regex_replace('\\s*\\(\\d+\\)\\s*$', '') | trim }}"
+          cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and cost > 0 }}"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ cur_pts >= cost }}"
+            sequence:
+              - action: input_number.set_value
+                target:
+                  entity_id: "input_number.{{ p_key }}_points"
+                data:
+                  value: "{{ cur_pts - cost }}"
+              - action: logbook.log
+                data:
+                  name: Family Quest
+                  message: "{{ p_key | title }} redeemed {{ reward_name }} for {{ cost }} ★"
+        default:
+          - action: browser_mod.notification
+            continue_on_error: true
+            data:
+              message: "Not enough points – {{ p_key | title }} has {{ cur_pts }} ★, needs {{ cost }} ★"
+              duration: 4500
+
+  game_buy_item:
+    alias: "Quest: Buy Shop Item"
+    mode: queued
+    fields:
+      player:
+        description: Player name
+        required: true
+      item_id:
+        description: Catalog item ID (e.g. c_knt, h_wiz, g_brm, p_tgr, d_rug)
+        required: true
+      item_name:
+        description: Display name for logbook
+        required: false
+      cost:
+        description: Cost in stars
+        required: true
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ player | string | trim | lower }}"
+          iid: "{{ item_id | string | trim }}"
+          iname: "{{ item_name | default(iid, true) | string | trim }}"
+          price: "{{ cost | int(0) }}"
+          cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
+          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
+          owned_list: "{{ raw_owned.split(',') | map('trim') | reject('equalto', '') | list }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid != 'c_vil' and iid not in owned_list }}"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ cur_pts >= price }}"
+            sequence:
+              - action: input_number.set_value
+                target:
+                  entity_id: "input_number.{{ p_key }}_points"
+                data:
+                  value: "{{ cur_pts - price }}"
+              - variables:
+                  updated_owned: "{{ (owned_list + [iid]) | unique | join(',') }}"
+              - action: input_text.set_value
+                target:
+                  entity_id: "input_text.{{ p_key }}_owned"
+                data:
+                  value: "{{ updated_owned[:255] }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_'] }}"
+                then:
+                  - action: script.game_equip_item
+                    data:
+                      player: "{{ p_key }}"
+                      slot: "{{ iid[:1] }}"
+                      item_id: "{{ iid }}"
+              - action: logbook.log
+                data:
+                  name: Family Quest
+                  message: "{{ p_key | title }} bought {{ iname }} for {{ price }} ★"
+        default:
+          - action: browser_mod.notification
+            continue_on_error: true
+            data:
+              message: "Not enough points – {{ p_key | title }} has {{ cur_pts }} ★, needs {{ price }} ★"
+              duration: 4500
+
+  game_equip_item:
+    alias: "Quest: Equip Outfit Item"
+    mode: queued
+    fields:
+      player:
+        description: Player name
+        required: true
+      slot:
+        description: Slot key (c, h, g, or p)
+        required: true
+      item_id:
+        description: Item ID to equip or empty string to clear slot
+        required: true
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ player | string | trim | lower }}"
+          s_key: "{{ slot | string | trim | lower }}"
+          iid: "{{ item_id | string | trim }}"
+          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
+          owned_list: "{{ ['c_vil'] + (raw_owned.split(',') | map('trim') | reject('equalto', '') | list) }}"
+          raw_eq: "{{ states('input_text.' ~ p_key ~ '_equipped') | string }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and s_key in ['c', 'h', 'g', 'p'] and (iid == '' or iid in owned_list) }}"
+      - variables:
+          c_val: >-
+            {% set ns = namespace(v='c_vil') %}
+            {% for part in raw_eq.split(';') %}
+              {% if part.startswith('c=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% endfor %}
+            {{ iid if s_key == 'c' else (ns.v if ns.v else 'c_vil') }}
+          h_val: >-
+            {% set ns = namespace(v='') %}
+            {% for part in raw_eq.split(';') %}
+              {% if part.startswith('h=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% endfor %}
+            {{ iid if s_key == 'h' else ns.v }}
+          g_val: >-
+            {% set ns = namespace(v='') %}
+            {% for part in raw_eq.split(';') %}
+              {% if part.startswith('g=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% endfor %}
+            {{ iid if s_key == 'g' else ns.v }}
+          p_val: >-
+            {% set ns = namespace(v='') %}
+            {% for part in raw_eq.split(';') %}
+              {% if part.startswith('p=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% endfor %}
+            {{ iid if s_key == 'p' else ns.v }}
+          new_eq: "c={{ c_val }};h={{ h_val }};g={{ g_val }};p={{ p_val }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.{{ p_key }}_equipped"
+        data:
+          value: "{{ new_eq[:255] }}"
+
+  game_save_room:
+    alias: "Quest: Save Cottage Layout"
+    mode: queued
+    fields:
+      player:
+        description: Player name
+        required: true
+      layout:
+        description: Encoded decor coordinates (e.g. "d_rug@48,82,d_frp@50,56")
+        required: true
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ player | string | trim | lower }}"
+          best_streak: "{{ states('input_number.' ~ p_key ~ '_best_streak') | int(0) }}"
+          req_streak: "{{ states('input_number.game_home_unlock_streak') | int(7) }}"
+          clean_layout: "{{ layout | string | trim }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and best_streak >= req_streak }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.{{ p_key }}_room"
+        data:
+          value: "{{ clean_layout[:255] }}"
+
+  game_adjust:
+    alias: "Quest: Parent Point Adjustment"
+    mode: queued
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ states('input_select.game_player') | string | trim | lower }}"
+          amt: "{{ states('input_number.game_adjust_amount') | int(0) }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and amt != 0 }}"
+      - variables:
+          cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
+          cur_life: "{{ states('input_number.' ~ p_key ~ '_lifetime') | int(0) }}"
+          new_pts: "{{ [0, [100000, cur_pts + amt] | min] | max }}"
+          new_life: "{{ cur_life + amt if amt > 0 else cur_life }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.{{ p_key }}_points"
+        data:
+          value: "{{ new_pts }}"
+      - if:
+          - condition: template
+            value_template: "{{ amt > 0 }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: "input_number.{{ p_key }}_lifetime"
+            data:
+              value: "{{ [1000000, new_life] | min }}"
+      - action: logbook.log
+        data:
+          name: Family Quest
+          message: "Parent adjustment for {{ p_key | title }}: {{ '+' if amt > 0 else '' }}{{ amt }} ★"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.game_adjust_amount
+        data:
+          value: 0
+
+  game_new_day_clear_completed:
+    alias: "Quest: Start New Day (Clear Completed Tasks)"
+    mode: single
+    sequence:
+      - repeat:
+          for_each:
+            - key: mom
+              todo: todo.mom # <--- UPDATE THIS ENTITY
+            - key: dad
+              todo: todo.dad # <--- UPDATE THIS ENTITY
+            - key: henry
+              todo: todo.henry # <--- UPDATE THIS ENTITY
+            - key: liesel
+              todo: todo.liesel # <--- UPDATE THIS ENTITY
+            - key: alvin
+              todo: todo.alvin # <--- UPDATE THIS ENTITY
+            - key: laurel
+              todo: todo.laurel # <--- UPDATE THIS ENTITY
+            - key: peter
+              todo: todo.peter # <--- UPDATE THIS ENTITY
+          sequence:
+            - action: todo.remove_completed_items
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item.todo }}"
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.{{ repeat.item.key }}_todo_done"
+              data:
+                value: 0
+      - action: logbook.log
+        data:
+          name: Family Quest
+          message: "Cleared completed daily tasks for a fresh quest day"
+
+# ------------------------------------------------------------------------------
+# 3. AUTOMATIONS
+# ------------------------------------------------------------------------------
+automation:
+  - id: quest_todo_points
+    alias: "Quest: To-Do Points"
+    mode: queued
+    triggers:
+      - trigger: state
+        id: todo_change
+        entity_id:
+          - todo.mom # <--- UPDATE THIS ENTITY
+          - todo.dad # <--- UPDATE THIS ENTITY
+          - todo.henry # <--- UPDATE THIS ENTITY
+          - todo.liesel # <--- UPDATE THIS ENTITY
+          - todo.alvin # <--- UPDATE THIS ENTITY
+          - todo.laurel # <--- UPDATE THIS ENTITY
+          - todo.peter # <--- UPDATE THIS ENTITY
+      - trigger: event
+        id: todo_remove
+        event_type: call_service
+        event_data:
+          domain: todo
+          service: remove_completed_items
+      - trigger: event
+        id: todo_remove
+        event_type: call_service
+        event_data:
+          domain: todo
+          service: remove_item
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: todo_remove
+            sequence:
+              - delay:
+                  seconds: 2
+              - repeat:
+                  for_each:
+                    - key: mom
+                      todo: todo.mom # <--- UPDATE THIS ENTITY
+                    - key: dad
+                      todo: todo.dad # <--- UPDATE THIS ENTITY
+                    - key: henry
+                      todo: todo.henry # <--- UPDATE THIS ENTITY
+                    - key: liesel
+                      todo: todo.liesel # <--- UPDATE THIS ENTITY
+                    - key: alvin
+                      todo: todo.alvin # <--- UPDATE THIS ENTITY
+                    - key: laurel
+                      todo: todo.laurel # <--- UPDATE THIS ENTITY
+                    - key: peter
+                      todo: todo.peter # <--- UPDATE THIS ENTITY
+                  sequence:
+                    - action: todo.get_items
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item.todo }}"
+                      data:
+                        status: completed
+                      response_variable: res
+                    - if:
+                        - condition: template
+                          value_template: "{{ res is defined and repeat.item.todo in res }}"
+                      then:
+                        - action: input_number.set_value
+                          target:
+                            entity_id: "input_number.{{ repeat.item.key }}_todo_done"
+                          data:
+                            value: "{{ res[repeat.item.todo]['items'] | length }}"
+
+          - conditions:
+              - condition: trigger
+                id: todo_change
+              - condition: template
+                value_template: >
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                     and trigger.from_state.state not in ['unknown', 'unavailable']
+                     and trigger.to_state.state not in ['unknown', 'unavailable'] }}
+            sequence:
+              - variables:
+                  # Map each todo entity ID to the player key (lowercase)
+                  entity_player_map:
+                    todo.mom: mom # <--- UPDATE THIS ENTITY
+                    todo.dad: dad # <--- UPDATE THIS ENTITY
+                    todo.henry: henry # <--- UPDATE THIS ENTITY
+                    todo.liesel: liesel # <--- UPDATE THIS ENTITY
+                    todo.alvin: alvin # <--- UPDATE THIS ENTITY
+                    todo.laurel: laurel # <--- UPDATE THIS ENTITY
+                    todo.peter: peter # <--- UPDATE THIS ENTITY
+                  p_key: "{{ entity_player_map.get(trigger.entity_id, '') }}"
+              - condition: template
+                value_template: "{{ p_key != '' }}"
+              - action: todo.get_items
+                target:
+                  entity_id: "{{ trigger.entity_id }}"
+                data:
+                  status: completed
+                response_variable: todo_res
+              - variables:
+                  done_count: "{{ todo_res[trigger.entity_id]['items'] | length if (todo_res is defined and trigger.entity_id in todo_res) else 0 }}"
+                  prev_count: "{{ states('input_number.' ~ p_key ~ '_todo_done') | int(0) }}"
+                  diff: "{{ done_count - prev_count }}"
+                  per_todo: "{{ states('input_number.game_todo_points') | int(5) }}"
+              - action: input_number.set_value
+                target:
+                  entity_id: "input_number.{{ p_key }}_todo_done"
+                data:
+                  value: "{{ done_count }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ diff != 0 }}"
+                then:
+                  - action: script.game_award
+                    data:
+                      player: "{{ p_key }}"
+                      points: "{{ diff * per_todo }}"
+                      reason: "Daily task"
+
+  - id: quest_nightly_streaks
+    alias: "Quest: Nightly Streaks"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:59:00"
+    actions:
+      - repeat:
+          for_each:
+            - mom
+            - dad
+            - henry
+            - liesel
+            - alvin
+            - laurel
+            - peter
+          sequence:
+            - variables:
+                p_key: "{{ repeat.item }}"
+                active: "{{ is_state('input_boolean.' ~ p_key ~ '_active_today', 'on') }}"
+                cur_streak: "{{ states('input_number.' ~ p_key ~ '_streak') | int(0) }}"
+                best_streak: "{{ states('input_number.' ~ p_key ~ '_best_streak') | int(0) }}"
+                next_streak: "{{ cur_streak + 1 if active else 0 }}"
+                next_best: "{{ [best_streak, next_streak] | max }}"
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.{{ p_key }}_streak"
+              data:
+                value: "{{ next_streak }}"
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.{{ p_key }}_best_streak"
+              data:
+                value: "{{ next_best }}"
+            - action: input_boolean.turn_off
+              target:
+                entity_id: "input_boolean.{{ p_key }}_active_today"
+
+  - id: quest_sync_chore_reward_lists
+    alias: "Quest: Sync Chore and Reward Lists"
+    mode: restart
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:
+          - todo.quest_chores # <--- UPDATE THIS ENTITY
+          - todo.quest_rewards # <--- UPDATE THIS ENTITY
+    actions:
+      - action: todo.get_items
+        continue_on_error: true
+        target:
+          entity_id: todo.quest_chores # <--- UPDATE THIS ENTITY
+        data:
+          status: needs_action
+        response_variable: chores_res
+      - variables:
+          chore_items: >
+            {% set raw = chores_res['todo.quest_chores']['items'] if (chores_res is defined and 'todo.quest_chores' in chores_res) else [] %}
+            {% set labels = raw | map(attribute='summary') | list %}
+            {{ labels if labels | length > 0 else ['Add chores in the Quest Chores list (0)'] }}
+      - action: input_select.set_options
+        target:
+          entity_id: input_select.game_chore
+        data:
+          options: "{{ chore_items }}"
+
+      - action: todo.get_items
+        continue_on_error: true
+        target:
+          entity_id: todo.quest_rewards # <--- UPDATE THIS ENTITY
+        data:
+          status: needs_action
+        response_variable: rewards_res
+      - variables:
+          reward_items: >
+            {% set raw = rewards_res['todo.quest_rewards']['items'] if (rewards_res is defined and 'todo.quest_rewards' in rewards_res) else [] %}
+            {% set labels = raw | map(attribute='summary') | list %}
+            {{ labels if labels | length > 0 else ['Add rewards in the Quest Rewards list (0)'] }}
+      - action: input_select.set_options
+        target:
+          entity_id: input_select.game_reward
+        data:
+          options: "{{ reward_items }}"

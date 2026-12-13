@@ -79,6 +79,16 @@ input_select:
       - Month
     initial: Week
 
+  # Portrait bottom-panel active tab
+  family_panel:
+    name: Family Panel Tab
+    options:
+      - To-Do
+      - Quest
+      - Meals & Shopping
+    initial: To-Do
+    icon: mdi:view-dashboard
+
 input_datetime:
   # Event start/end times
   calendar_event_start:

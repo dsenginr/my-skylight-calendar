@@ -1,5 +1,7 @@
 # Family Quest – Gamification Plan
 
+> **Status: Implemented** on the `family-quest` branch, expanded into the illustrated storybook `custom:skylight-quest-card` experience (`www/skylight-quest/`) alongside `packages/family_game.yaml`. Note: editable chore and reward lists live in `todo.quest_chores` and `todo.quest_rewards` (synced into `input_select.game_chore` and `input_select.game_reward` automatically) so parents can edit them directly in the Home Assistant UI and survive restarts. Also adds daily-task-driven quest map progression, character customization (costumes, hats, gear, companions), a unified shop across all 3 viewing modes, and a streak-unlocked one-room cottage decorator.
+
 Adds points, streaks, badges and a reward shop to the family calendar for all 7 family members (Mom, Dad, Henry, Liesel, Alvin, Laurel, Peter).
 
 ## 1. New backend package: `packages/family_game.yaml`
